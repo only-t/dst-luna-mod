@@ -86,60 +86,62 @@ end
 
 -- Very specific conditions for this
 local function OnSetOwner(inst)
-	local old_GetLeftClickActions = inst.components.playeractionpicker.GetLeftClickActions
-	inst.components.playeractionpicker.GetLeftClickActions = function(self, position, target, ...)
-		local remove_construct_act = false
+	if inst.components.playeractionpicker then
+		local old_GetLeftClickActions = inst.components.playeractionpicker.GetLeftClickActions
+		inst.components.playeractionpicker.GetLeftClickActions = function(self, position, target, ...)
+			local remove_construct_act = false
 
-		local actions = old_GetLeftClickActions(self, position, target, ...)
-		local has_skill1 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_1")
-		local has_skill2 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_2")
-		local has_skill3 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_3")
+			local actions = old_GetLeftClickActions(self, position, target, ...)
+			local has_skill1 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_1")
+			local has_skill2 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_2")
+			local has_skill3 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_3")
 
-		if target and
-		((target:HasTag("luna_rabbithouse_lvl1") and not has_skill1) or 
-		(target:HasTag("luna_rabbithouse_lvl2") and not has_skill2) or
-		(target:HasTag("luna_rabbithouse_lvl3") and not has_skill3)) then
-			remove_construct_act = true
-		end
+			if target and
+			((target:HasTag("luna_rabbithouse_lvl1") and not has_skill1) or 
+			(target:HasTag("luna_rabbithouse_lvl2") and not has_skill2) or
+			(target:HasTag("luna_rabbithouse_lvl3") and not has_skill3)) then
+				remove_construct_act = true
+			end
 
-		if remove_construct_act then
-			for i, act in ipairs(actions) do
-				if act.action == ACTIONS.CONSTRUCT then
-					table.remove(actions, i)
-					break
+			if remove_construct_act then
+				for i, act in ipairs(actions) do
+					if act.action == ACTIONS.CONSTRUCT then
+						table.remove(actions, i)
+						break
+					end
 				end
 			end
+
+			return actions
 		end
+		
+		local old_GetRightClickActions = inst.components.playeractionpicker.GetRightClickActions
+		inst.components.playeractionpicker.GetRightClickActions = function(self, position, target, ...)
+			local remove_construct_act = false
 
-		return actions
-	end
-	
-	local old_GetRightClickActions = inst.components.playeractionpicker.GetRightClickActions
-	inst.components.playeractionpicker.GetRightClickActions = function(self, position, target, ...)
-		local remove_construct_act = false
+			local actions = old_GetRightClickActions(self, position, target, ...)
+			local has_skill1 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_1")
+			local has_skill2 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_2")
+			local has_skill3 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_3")
 
-		local actions = old_GetRightClickActions(self, position, target, ...)
-		local has_skill1 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_1")
-		local has_skill2 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_2")
-		local has_skill3 = inst.components.skilltreeupdater and inst.components.skilltreeupdater:IsActivated("home_renovation_3")
+			if target and
+			((target:HasTag("luna_rabbithouse_lvl1") and not has_skill1) or 
+			(target:HasTag("luna_rabbithouse_lvl2") and not has_skill2) or
+			(target:HasTag("luna_rabbithouse_lvl3") and not has_skill3)) then
+				remove_construct_act = true
+			end
 
-		if target and
-		((target:HasTag("luna_rabbithouse_lvl1") and not has_skill1) or 
-		(target:HasTag("luna_rabbithouse_lvl2") and not has_skill2) or
-		(target:HasTag("luna_rabbithouse_lvl3") and not has_skill3)) then
-			remove_construct_act = true
-		end
-
-		if remove_construct_act then
-			for i, act in ipairs(actions) do
-				if act.action == ACTIONS.CONSTRUCT then
-					table.remove(actions, i)
-					break
+			if remove_construct_act then
+				for i, act in ipairs(actions) do
+					if act.action == ACTIONS.CONSTRUCT then
+						table.remove(actions, i)
+						break
+					end
 				end
 			end
-		end
 
-		return actions
+			return actions
+		end
 	end
 end
 

@@ -1,5 +1,5 @@
 -- This information tells other players more about the mod
-name = "Luna"
+name = "Luna DEV"
 description = "A magical bunnygirl"
 author = "Luna"
 version = "1.1.4" -- This is the version of the template. Change it to your own number.
