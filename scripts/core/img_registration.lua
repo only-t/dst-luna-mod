@@ -20,6 +20,7 @@ local item_images = {
     "ms_witchs_carrat_stampeder",
     "ms_witchs_carrat_merrymaker",
     "ms_witchs_carrat_archaic",
+    "ms_witchs_carrat_confectioned",
 
     "shepherds_staff",
     "ms_shepherds_staff_triumphant",
@@ -39,6 +40,7 @@ local item_images = {
     "ms_shepherds_staff_stampeder",
     "ms_shepherds_staff_merrymaker",
     "ms_shepherds_staff_archaic",
+    "ms_shepherds_staff_confectioned",
 
     "sacred_crown",
     "sweet_flute",

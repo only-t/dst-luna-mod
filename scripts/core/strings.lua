@@ -92,6 +92,10 @@ STRINGS.SKIN_NAMES.luna_hazard = "The Hermetic"
 STRINGS.SKIN_DESCRIPTIONS.luna_hazard = "Disclaimer: Provides no protection against toxic hazards or personalities."
 STRINGS.SKIN_QUOTES.luna_hazard = "\"Hrrm... mff! Mmmf!\""
 
+STRINGS.SKIN_NAMES.luna_confectioned = "The..."
+STRINGS.SKIN_DESCRIPTIONS.luna_confectioned = "..."
+STRINGS.SKIN_QUOTES.luna_confectioned = "\"...\""
+
 STRINGS.SKIN_NAMES.ms_witchs_carrat_triumphant = "Monstrous Maid's Hat"
 STRINGS.SKIN_DESCRIPTIONS.ms_witchs_carrat_triumphant = "Don't look so closely! It might bite you."
 
@@ -142,6 +146,9 @@ STRINGS.SKIN_DESCRIPTIONS.ms_witchs_carrat_merrymaker = "He loves being a comfor
 
 STRINGS.SKIN_NAMES.ms_witchs_carrat_archaic = "forgotten creature"
 STRINGS.SKIN_DESCRIPTIONS.ms_witchs_carrat_archaic = "Luna protects any creature that understands what the ancient civilization went through, and this little one is always by her side."
+
+STRINGS.SKIN_NAMES.ms_witchs_carrat_confectioned = "..."
+STRINGS.SKIN_DESCRIPTIONS.ms_witchs_carrat_confectioned = "..."
 
 STRINGS.SKIN_NAMES.ms_shepherds_staff_triumphant = "Monstrous Maid's Umbrella"
 STRINGS.SKIN_DESCRIPTIONS.ms_shepherds_staff_triumphant = "It's impossible to look more goth, wicked, and fashionable than with this umbrella."
@@ -194,6 +201,9 @@ STRINGS.SKIN_DESCRIPTIONS.ms_shepherds_staff_merrymaker = "It's impossible to en
 STRINGS.SKIN_NAMES.ms_shepherds_staff_archaic = "Ancient Staff"
 STRINGS.SKIN_DESCRIPTIONS.ms_shepherds_staff_archaic = "Beyond ancestral pains and anguish, powerful weapons are needed to protect what still remains."
 
+STRINGS.SKIN_NAMES.ms_shepherds_staff_confectioned = "..."
+STRINGS.SKIN_DESCRIPTIONS.ms_shepherds_staff_confectioned = "..."
+
 STRINGS.SKIN_NAMES.ms_luna_rabbit = "Happy Memories"
 STRINGS.SKIN_DESCRIPTIONS.ms_luna_rabbit = "Luna playing with her friends!"
 
@@ -213,7 +223,7 @@ STRINGS.SKIN_NAMES.ms_luna_transform = "Into My Reflection"
 STRINGS.SKIN_DESCRIPTIONS.ms_luna_transform = "Luna is constantly conflicted about who she truly is; seeing her reflection becomes frightening, and the desire to be an ordinary creature remains nothing more than just a dream."
 
 -- The character select screen lines
-STRINGS.CHARACTER_TITLES.luna = "The magical bunnygirl"
+STRINGS.CHARACTER_TITLES.luna = "The Magical Bunnygirl"
 STRINGS.CHARACTER_NAMES.luna = "Luna"
 STRINGS.CHARACTER_DESCRIPTIONS.luna = "*Is a vegetarian\n*Is part of bunnymen race\n*Has a strange magical ability"
 STRINGS.CHARACTER_QUOTES.luna = "\"Hi! Would you like a carrot?\""
@@ -233,9 +243,14 @@ NAMES.LUNA = "Luna"
 STRINGS.SKIN_NAMES.luna_none = "Luna"
 STRINGS.SKIN_DESCRIPTIONS.luna_none = "She will try her best!"
 
-STRINGS.BUNNYMAN_LUNA_TALK_HELP_CHOP_WOOD = { "...", "...", "..." }
-STRINGS.BUNNYMAN_LUNA_TALK_HELP_MINE_ROCK = { "...", "...", "..." }
+-- Misc strings
+STRINGS.BUNNYMAN_LUNA_TALK_HELP_CHOP = { "...", "...", "..." }
+STRINGS.BUNNYMAN_LUNA_TALK_HELP_MINE = { "...", "...", "..." }
+STRINGS.BUNNYMAN_LUNA_TALK_HELP_DIG =  { "...", "...", "..." }
 STRINGS.BUNNYMAN_LUNA_TALK_HELP_TILL = { "...", "...", "..." }
+
+STRINGS.ACTIONS.STORE.ADORN = "Adorn"
+STRINGS.ACTIONS.STORE.CLOTHE = "Clothe"
 
 -- Skilltree strings
 STRINGS.SKILLTREE.LUNA = {  }

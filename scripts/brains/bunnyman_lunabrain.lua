@@ -71,8 +71,7 @@ local function GetFacingTargetFn(inst)
 
         return (target == inst and
         (act == ACTIONS.GROOM or
-        act == ACTIONS.ADORN or act == ACTIONS.REMOVE_ADORNMENT or
-        act == ACTIONS.CLOTHE or act == ACTIONS.REMOVE_CLOTHES or
+        act == ACTIONS.RUMMAGE or act == ACTIONS.STORE or
         act == ACTIONS.TRANSMUTE or act == ACTIONS.DETRANSMUTE))
         and player or nil
     end
@@ -88,11 +87,11 @@ local function KeepFacingTargetFn(inst, doer)
         act, target = doer.components.playercontroller:GetRemoteInteraction()
     end
 
-    return target == inst and
+    return (target == inst and
     (act == ACTIONS.GROOM or
-    act == ACTIONS.ADORN or act == ACTIONS.REMOVE_ADORNMENT or
-    act == ACTIONS.CLOTHE or act == ACTIONS.REMOVE_CLOTHES or
-    act == ACTIONS.TRANSMUTE or act == ACTIONS.DETRANSMUTE)
+    act == ACTIONS.RUMMAGE or act == ACTIONS.STORE or
+    act == ACTIONS.TRANSMUTE or act == ACTIONS.DETRANSMUTE)) or
+    inst.replica.container:IsOpenedBy(doer)
 end
 
 local function FindFoodAction(inst)
@@ -337,19 +336,19 @@ local function GetRunAwayTarget(inst)
 	return inst.components.combat.target
 end
 
+local hunterparams_scarer = {
+    tags = { "manrabbitscarer" },
+    notags = { "NOCLICK" },
+    seeequipped = true
+}
+
 local BunnymanLunaBrain = Class(Brain, function(self, inst)
     Brain._ctor(self, inst)
 end)
 
-local hunterparams_scarer = {
-    tags = { "manrabbitscarer" },
-    notags = { "NOCLICK" },
-    seeequipped = true,
-}
 function BunnymanLunaBrain:OnStart()
     local root =
-        PriorityNode(
-        {
+        PriorityNode({
             IfNode(function() return not self.inst:HasTag("clothed") end, "NoClothes", 
                 BrainCommon.PanicWhenScared(self.inst, 0.25, "RABBIT_PANICBOSS")),
             WhileNode( function() return self.inst.components.hauntable and self.inst.components.hauntable.panic end, "PanicHaunted",
@@ -380,37 +379,37 @@ function BunnymanLunaBrain:OnStart()
             WhileNode(function() return HasDigTool(self.inst) end, "Garden with tool",
             BrainCommon.NodeAssistLeaderDoAction(self, {
                 starter = TILL_starterfn,
-                action = "TILL", -- Required.
+                action = "TILL",
                 chatterstring = "BUNNYMAN_LUNA_TALK_HELP_TILL",
             })),
             WhileNode(function() return HasDigTool(self.inst) end, "dig stump with tool",
             BrainCommon.NodeAssistLeaderDoAction(self, {
                 starter = DIG_starterfn,
-                action = "DIG", -- Required.
-                chatterstring = "BUNNYMAN_LUNA_TALK_HELP_CHOP_WOOD",
+                action = "DIG",
+                chatterstring = "BUNNYMAN_LUNA_TALK_HELP_DIG",
             })),
             BrainCommon.NodeAssistLeaderDoAction(self, {
                 starter = CHOP_starterfn,
                 action = "CHOP",
-                chatterstring = "BUNNYMAN_LUNA_TALK_HELP_CHOP_WOOD",
+                chatterstring = "BUNNYMAN_LUNA_TALK_HELP_CHOP",
                 shouldrun = true
             }),
             BrainCommon.NodeAssistLeaderDoAction(self, {
                 starter = MINE_starterfn,
                 action = "MINE",
-                chatterstring = "BUNNYMAN_LUNA_TALK_HELP_CHOP_WOOD",
+                chatterstring = "BUNNYMAN_LUNA_TALK_HELP_MINE",
                 shouldrun = true
             }),
             WhileNode(function() return IsHomeOnFire(self.inst) end, "OnFire",
                 ChattyNode(self.inst, "RABBIT_PANICHOUSEFIRE",
                     Panic(self.inst))),
             WhileNode(function() return TheWorld.state.isacidraining end, "IsAcidRaining",
-                DoAction(self.inst, GoHomeAction, "go home", true ), 1),
+                DoAction(self.inst, GoHomeAction, "go home", true), 1),
             FaceEntity(self.inst, GetTraderFn, KeepTraderFn),
             DoAction(self.inst, FindFoodAction),
-            Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
+            Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, true),
             WhileNode(function() return TheWorld.state.iscaveday end, "IsDay",
-                DoAction(self.inst, GoHomeAction, "go home", true ), 1),
+                DoAction(self.inst, GoHomeAction, "go home", true), 1),
             Leash(self.inst, GetNoLeaderHomePos, LEASH_MAX_DIST, LEASH_RETURN_DIST),
             Wander(self.inst, GetNoLeaderHomePos, MAX_WANDER_DIST)
         }, 0.5)

@@ -77,8 +77,8 @@ local function MakeCane(prefab, data, assets)
 
 		MakeInventoryPhysics(inst)
 		
-		inst.AnimState:SetBank("leap_cane")
-		inst.AnimState:SetBuild("leap_cane")
+		inst.AnimState:SetBank(prefab)
+		inst.AnimState:SetBuild(prefab)
 		inst.AnimState:PlayAnimation("idle")
 
 		inst:AddTag("weapon")

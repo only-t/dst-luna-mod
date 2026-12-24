@@ -135,7 +135,7 @@ local states = {
 
     State({
         name = "funnyidle",
-        tags = { "busy" },
+        tags = { "idle" },
 
         onenter = function(inst)
             inst.Physics:Stop()
@@ -215,7 +215,7 @@ local states = {
                 inst.causeofdeath = data ~= nil and data.afflicter or nil  
                 RemovePhysicsColliders(inst)
                 inst:DropDeathLoot()
-                inst:DropLunaLoot()
+                inst.components.container:DropEverything()
             end
 
             inst.sg.statemem.revive = data.poststate == "revive"
@@ -231,10 +231,31 @@ local states = {
     }),
 
     State({
+        name = "adrenaline_death",
+        tags = { "busy" },
+
+        onenter = function(inst)
+            inst.Physics:Stop()
+            inst.AnimState:PlayAnimation("death")
+            inst.SoundEmitter:PlaySound("dontstarve/creatures/bunnyman/death")
+        end,
+
+        timeline = {
+            TimeEvent(60 * FRAMES, function(inst)
+                inst.sg:GoToState("revive")
+            end)
+        }
+    }),
+
+    State({
         name = "revive",
         tags = { "busy" },
 
-        onenter = function(inst, data)
+        onenter = function(inst)
+            if inst.TransmutatedRevive then
+                inst:TransmutatedRevive()
+            end
+
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("trans_beard_pre")
             inst.AnimState:PushAnimation("trans_rabbit_pst", false)
@@ -243,10 +264,6 @@ local states = {
 
         events = {
             EventHandler("animqueueover", function(inst)
-                if inst.TransmutatedRevive then
-                    inst:TransmutatedRevive()
-                end
-
                 inst.sg:GoToState("idle")
             end)
         }
@@ -265,7 +282,7 @@ local states = {
         events = {
             EventHandler("animover", function(inst)
                 inst:DropDeathLoot()
-                inst:DropLunaLoot()
+                inst.components.container:DropEverything()
                 
                 if inst.TransmutatedExplosion then
                     inst:TransmutatedExplosion()

@@ -356,10 +356,6 @@ SGwilson.states["super_leap"] = _G.State({
 })
 
 SGwilson.actionhandlers[_G.ACTIONS.GROOM] = _G.ActionHandler(_G.ACTIONS.GROOM, "dolongaction")
-SGwilson.actionhandlers[_G.ACTIONS.ADORN] = _G.ActionHandler(_G.ACTIONS.ADORN, "doshortaction")
-SGwilson.actionhandlers[_G.ACTIONS.REMOVE_ADORNMENT] = _G.ActionHandler(_G.ACTIONS.REMOVE_ADORNMENT, "doshortaction")
-SGwilson.actionhandlers[_G.ACTIONS.CLOTHE] = _G.ActionHandler(_G.ACTIONS.CLOTHE, "dolongaction")
-SGwilson.actionhandlers[_G.ACTIONS.REMOVE_CLOTHES] = _G.ActionHandler(_G.ACTIONS.REMOVE_CLOTHES, "dolongaction")
 SGwilson.actionhandlers[_G.ACTIONS.LEAP] = _G.ActionHandler(_G.ACTIONS.LEAP, function(inst)
 	return not inst.sg:HasStateTag("busy") and
     (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("idle")) and "leap_pre" or nil
@@ -368,6 +364,5 @@ SGwilson.actionhandlers[_G.ACTIONS.SUPERLEAP] = _G.ActionHandler(_G.ACTIONS.SUPE
 	return not inst.sg:HasStateTag("busy") and
     (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("idle")) and "super_leap_pre" or nil
 end)
-
 SGwilson.actionhandlers[_G.ACTIONS.TRANSMUTE] = _G.ActionHandler(_G.ACTIONS.TRANSMUTE, "dolongaction")
 SGwilson.actionhandlers[_G.ACTIONS.DETRANSMUTE] = _G.ActionHandler(_G.ACTIONS.DETRANSMUTE, "dolongaction")

@@ -1,6 +1,6 @@
 require("util")
 
-local CURSOR_SCALE = 0.75
+local CURSOR_SCALE = 0.3
 
 local TILESIZE = 40
 local ATLAS = "images/skilltree/luna_skilltree.xml"
@@ -67,10 +67,10 @@ local old_LearnSkill = SkillTreeBuilder.LearnSkill
 SkillTreeBuilder.LearnSkill = function(self, ...)
     old_LearnSkill(self, ...)
 
-	if self.selectedskill then
-		if _G.TheInput:ControllerAttached() and self.skillgraphics[self.selectedskill].status.lock then
-			return
-		end
+    if self.root.lunar_cursor and self.selectedskill then
+        if _G.TheInput:ControllerAttached() and self.skillgraphics[self.selectedskill].status.lock then
+            return
+        end
 
         self.root.lunar_cursor:GetAnimState():PlayAnimation("chomp")
         self.root.lunar_cursor:GetAnimState():PushAnimation("idle")
@@ -84,7 +84,10 @@ SkillTreeBuilder.CreateTree = function(self, prefabname, ...)
 	end
 
     old_CreateTree(self, prefabname, ...)
-    self.root.lunar_cursor:MoveToFront()
+
+    if self.root.lunar_cursor then
+        self.root.lunar_cursor:MoveToFront()
+    end
 end
 
 local UIAnim = require("widgets/uianim")
@@ -96,12 +99,12 @@ SkillTreeBuilder.SpawnLunarCursor = function(self)
     self.root.lunar_cursor:GetAnimState():SetScale(CURSOR_SCALE, CURSOR_SCALE)
     self.root.lunar_cursor:SetClickable(false)
 
-  	if _G.TheInput:ControllerAttached() then
-  		self.root.lunar_cursor:SetPosition(0, 0, 0)  		
-  		self:StartUpdating()
+    if _G.TheInput:ControllerAttached() then
+        self.root.lunar_cursor:SetPosition(0, 0, 0)  		
+        self:StartUpdating()
     else
-    	self:LunarCursorFollowMouse()
-    	self:StartUpdating()
+        self:LunarCursorFollowMouse()
+        self:StartUpdating()
     end
 end
 

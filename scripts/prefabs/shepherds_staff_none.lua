@@ -221,4 +221,17 @@ table.insert(prefabs, CreatePrefabSkin("ms_shepherds_staff_archaic", {
     skin_tags = { "SHEPHERDS_STAFF" }
 }))
 
+table.insert(prefabs, CreatePrefabSkin("ms_shepherds_staff_confectioned", {
+    assets = {
+        Asset("ANIM", "anim/ms_shepherds_staff_confectioned.zip")
+    },
+    base_prefab = "shepherds_staff",
+    build_name_override = "ms_shepherds_staff_confectioned",
+
+    type = "item",
+    rarity = "ModMade",
+
+    skin_tags = { "SHEPHERDS_STAFF" }
+}))
+
 return unpack(prefabs)

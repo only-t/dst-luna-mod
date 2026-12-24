@@ -144,7 +144,7 @@ local function OnRefuseItem(inst)
 end
 
 local function IsBunnyMan(dude, inst)
-	return dude.prefab == inst.prefab and not dude.vampire
+	return dude:HasTag("regular_bunnyman")
 end
 
 local function OnAttacked(inst, data)
@@ -154,11 +154,6 @@ end
 
 local function OnNewTarget(inst, data)
     inst.components.combat:ShareTarget(data.target, SHARE_TARGET_DIST, IsBunnyMan, MAX_TARGET_SHARES)
-
-    local tool = inst.components.inventory ~= nil and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
-    if tool then
-        inst.components.inventory:GiveItem(inst.components.inventory:Unequip(EQUIPSLOTS.HANDS))
-    end
 end
 
 local RETARGET_MUST_TAGS = { "_combat", "_health" }
@@ -192,7 +187,7 @@ local function NormalRetargetFn(inst)
                 return can_target and
                 not has_rabbit_scarer and
                 (is_monster or has_meat) and
-                not inst.transmutated
+                (not inst.transmutated or inst.adrenalined)
             end,
             RETARGET_MUST_TAGS,
             nil,
@@ -278,19 +273,25 @@ local function ShouldAggro(inst, target)
     return true
 end
 
-local RemoveAdornment
 local function OnLeaderChanged(inst)
-    RemoveAdornment(inst)
+    if inst:HasTag("adorned") then
+        local flower = inst.components.container:GetItemInSlot(1)
+        if flower then
+            inst.components.container:DropItem(flower)
+        else
+            inst:RemoveAdornment()
+        end
+
+        inst.components.follower:ClearCachedPlayerLeader()
+    end
 end
 
-local function Adorn(inst, doer, item)
+local function Adorn(inst, doer)
     if inst:HasTag("adorned") then
-        return false
+        return
     end
 
-    if item then
-        item:Remove()
-    end
+    inst:AddTag("adorned")
 
     if not inst.transmutated then -- Transmutation has priority
         inst.components.follower.neverexpire = true
@@ -298,56 +299,29 @@ local function Adorn(inst, doer, item)
     end
 
     inst.components.sleeper:WakeUp()
-    
-    inst:AddTag("adorned")
+
     inst:PushEvent("adorned")
 
     SetFlowerSymbol(inst, inst.transmutated and "luna_moon_manrabbit_flower" or "luna_manrabbit_flower")
 
     inst:ListenForEvent("leaderchanged", OnLeaderChanged)
-
-    return true
 end
 
-RemoveAdornment = function(inst, doer)
+local function RemoveAdornment(inst)
     if inst:HasTag("adorned") then
         inst:RemoveTag("adorned")
     else
         return
     end
 
-    if doer and doer.components.inventory then
-        doer.components.inventory:GiveItem(SpawnPrefab("petals"))
-    else
-        inst.components.lootdropper:SpawnLootPrefab("petals")
-    end
-    
     if not inst.transmutated then -- Transmutation has priority
         inst.components.follower.neverexpire = nil
         inst.components.follower:SetLeader(nil)
     end
 
-    inst:RemoveEventCallback("leaderchanged", OnLeaderChanged)
-
     ClearFlowerSymbol(inst)
-end
-
-local function OnDroppedTarget(inst, data)
-    local tool = inst.components.inventory ~= nil and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
-    if tool then
-        return nil
-    end
-
-    if inst.components.inventory then
-        tool = inst.components.inventory:FindItem(function(item)
-            if item.components.equippable and item.components.equippable.equipslot == EQUIPSLOTS.HANDS then
-                return true
-            end
-        end)
-    end
-    if tool then
-        inst.components.inventory:Equip(tool)
-    end
+    
+    inst:RemoveEventCallback("leaderchanged", OnLeaderChanged)
 end
 
 local function UpdateHairstyle(inst)
@@ -376,13 +350,9 @@ local function OnGroom(inst)
     UpdateHairstyle(inst)
 end
 
-local function Clothe(inst, doer, item)
+local function Clothe(inst)
     if inst:HasTag("clothed") then
-        return false
-    end
-
-    if item then
-        item:Remove()
+        return
     end
 
     inst:AddTag("clothed")
@@ -392,19 +362,13 @@ local function Clothe(inst, doer, item)
     inst:PushEvent("cheer")
 
     inst.components.health.externalabsorbmodifiers:SetModifier(inst, TUNING.BUNNYMAN_LUNA_CLOTHED_ABSORB, "clothed_absorb")
-
-    return true
 end
 
-local function RemoveClothes(inst, doer)
+local function RemoveClothes(inst)
     if inst:HasTag("clothed") then
         inst:RemoveTag("clothed")
     else
         return
-    end
-
-    if doer and doer.components.inventory then
-        doer.components.inventory:GiveItem(SpawnPrefab("bunnyman_luna_clothes"))
     end
 
     inst.components.health.externalabsorbmodifiers:RemoveModifier(inst, "clothed_absorb")
@@ -412,43 +376,53 @@ local function RemoveClothes(inst, doer)
     ClearClothesSymbols(inst)
 end
 
-local function DropLunaLoot(inst)
-    if inst:HasTag("adorned") then
-        inst.components.lootdropper:SpawnLootPrefab("petals")
-    end
-
-    if inst:HasTag("clothed") then
-        inst.components.lootdropper:SpawnLootPrefab("bunnyman_luna_clothes")
-    end
-end
-
 local function OnItemGet(inst, data)
     local tool = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
     if not tool and data.item:HasTag("bunnyman_lunatool") then
         inst.components.inventory:Equip(data.item)
     end
+
+    local doer = inst.components.container.currentuser
+    if doer == nil then
+        return
+    end
+
+    if data.item:HasTag("earadorner") then
+        inst:Adorn(doer)
+    elseif data.item:HasTag("bunnyman_clothes") then
+        inst:Clothe()
+    end
+end
+
+local function OnItemLose(inst, data)
+    if data.prev_item:HasTag("earadorner") then
+        inst:RemoveAdornment()
+    elseif data.prev_item:HasTag("bunnyman_clothes") then
+        inst:RemoveClothes()
+    end
 end
 
 local EXPLODE_MUST_TAGS = { "_combat", "_health" }
-local EXPLODE_CANT_TAGS = { "wall", "INLIMBO" }
+local EXPLODE_CANT_TAGS = { "wall", "INLIMBO", "player" }
 local function TransmutatedExplosion(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, TUNING.BUNNYMAN_LUNA_TRANSMUTATED_EXPLOSION_RADIUS, EXPLODE_MUST_TAGS, EXPLODE_CANT_TAGS)
 
     for i, ent in ipairs(ents) do
-        if ent:IsValid() and not ent.components.health:IsDead() and not ent:HasTag("player") then
+        if ent:IsValid() and not ent.components.health:IsDead() and
+        (ent.components.follower == nil or ent.components.follower:GetLeader() ~= inst.components.follower:GetLeader()) then
             ent.components.combat:GetAttacked(inst, TUNING.BUNNYMAN_LUNA_TRANSMUTATED_EXPLOSION_DAMAGE)
         end
     end
 end
 
 local function TransmutatedRevive(inst)
+    inst.persists = false
+
     inst.components.combat.externaldamagemultipliers:SetModifier(inst, TUNING.BUNNYMAN_LUNA_TRANSMUTATED_REVIVE_DMG_MULT, "adrenaline_revive")
     inst.components.health:SetPercent(1)
     inst.components.health:SetMinHealth(nil)
     inst.components.health:SetInvincible(true)
-
-    inst.persists = false
 
     inst.adrenalined = true
 
@@ -464,15 +438,15 @@ local function TransmutatedRevive(inst)
     end)
 end
 
-local function OnHitMinHealthTransmutated(inst, data)
+local function OnHitMinHealthTransmutated(inst)
     inst.Light:Enable(false)
 
     local leader = inst.components.follower:GetLeader()
     if leader and leader.components.skilltreeupdater and leader.components.skilltreeupdater:IsActivated("adrenaline") then
-        -- data.poststate = "revive"
+        inst.sg:GoToState("adrenaline_death")
     else
         inst.components.health.nofadeout = false
-        inst.components.health:SetMinHealth(0)
+        inst.components.health:SetMinHealth(nil)
         inst.components.health:Kill()
 
         if inst.lunar_fx then
@@ -481,7 +455,7 @@ local function OnHitMinHealthTransmutated(inst, data)
         end
     end
 
-    -- inst.sg:GoToState("death", data)
+    inst:RemoveEventCallback("minhealth", OnHitMinHealthTransmutated)
 end
 
 local function OnAttackOtherTransmutated(inst, data)
@@ -508,12 +482,12 @@ end
 
 local TryDetransmutation
 
-local function OnLeaderChangedTransmutated(inst)
-    if not inst.components.health:IsDead() then
-        inst.components.lunartransmutable:Detransmute()
-        -- TryDetransmutation(inst, true)
-    end
-end
+-- local function OnLeaderChangedTransmutated(inst)
+--     if not inst.components.health:IsDead() then
+--         inst.components.lunartransmutable:Detransmute()
+--         -- TryDetransmutation(inst, true)
+--     end
+-- end
 
 local function Transmute(inst, doer)
     if inst.transmutated then
@@ -563,11 +537,11 @@ local function Transmute(inst, doer)
     inst.components.combat:SetAttackPeriod(TUNING.BUNNYMAN_LUNA_TRANSMUTATED_ATTACK_PERIOD)
 
     inst:ListenForEvent("onattackother", OnAttackOtherTransmutated)
-    inst:ListenForEvent("leaderchanged", OnLeaderChangedTransmutated)
+    -- inst:ListenForEvent("leaderchanged", OnLeaderChangedTransmutated)
     inst:ListenForEvent("minhealth", OnHitMinHealthTransmutated)
 end
 
-local function Detransmute(inst, doer)
+local function Detransmute(inst)
     if not inst.transmutated then
         return
     end
@@ -608,7 +582,7 @@ local function Detransmute(inst, doer)
     inst.components.combat:SetAttackPeriod(TUNING.BUNNYMAN_LUNA_ATTACK_PERIOD)
 
     inst:RemoveEventCallback("onattackother", OnAttackOtherTransmutated)
-    inst:RemoveEventCallback("leaderchanged", OnLeaderChangedTransmutated)
+    -- inst:RemoveEventCallback("leaderchanged", OnLeaderChangedTransmutated)
     inst:RemoveEventCallback("minhealth", OnHitMinHealthTransmutated)
 end
 
@@ -632,20 +606,48 @@ TryDetransmutation = function(inst, forcetask)
     end
 end
 
+local function OnPlayerJoined(inst, player)
+    if player.userid == inst.leader_userid then
+        inst.leader_userid = nil
+        inst:RemoveEventCallback("ms_playerjoined", inst.OnPlayerJoined, TheWorld)
+        inst:RemoveEventCallback("ms_newplayerspawned", inst.OnNewPlayerSpawned, TheWorld)
+
+        inst:Adorn(player)
+    end
+end
+
+local function OnNewPlayerSpawned(inst, player)
+    if player.userid == inst.leader_userid then
+        inst.leader_userid = nil
+        inst:RemoveEventCallback("ms_playerjoined", inst.OnPlayerJoined, TheWorld)
+        inst:RemoveEventCallback("ms_newplayerspawned", inst.OnNewPlayerSpawned, TheWorld)
+
+        inst:Adorn(player)
+    end
+end
+
 local function OnSave(inst, data)
-    data.adorned = inst:HasTag("adorned")
     data.hairstyle = inst.hairstyle
+
+    if inst:HasTag("clothed") then
+        data.clothed = true
+    end
 end
 
 local function OnLoad(inst, data)
     if data then
-        if data.adorned then
-            Adorn(inst)
-        end
-
         if data.hairstyle then
             inst.hairstyle = data.hairstyle
             UpdateHairstyle(inst)
+        end
+
+        local flower = inst.components.container:GetItemInSlot(1)
+        if flower then
+            inst.components.container:DropItem(flower)
+        end
+
+        if data.clothed then
+            inst:Clothe()
         end
     end
 end
@@ -691,9 +693,8 @@ local function fn()
     inst:AddTag("regular_bunnyman")
     inst:AddTag("bunnyman_luna")
     inst:AddTag("hairgroomable")
-    inst:AddTag("earadornable")
-    inst:AddTag("clothable")
     inst:AddTag("canwearhat")
+    inst:AddTag("no_container_store")
     inst:AddTag("trader")
     inst:AddTag("_named")
 
@@ -708,6 +709,10 @@ local function fn()
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
+        inst:DoTaskInTime(0, function()
+            inst.replica.container:WidgetSetup("bunnyman_luna_container")
+        end)
+
         return inst
     end
 
@@ -730,6 +735,14 @@ local function fn()
 
     inst:AddComponent("eater")
     inst.components.eater:SetDiet(DIET, DIET)
+    local old_Eater_TestFood = inst.components.eater.TestFood
+    inst.components.eater.TestFood = function(self, food, ...)
+        if food and food:HasTag("earadorner") then
+            return false
+        end
+
+        return old_Eater_TestFood(self, food, ...)
+    end
 
     inst:AddComponent("combat")
     inst.components.combat:SetDefaultDamage(TUNING.BUNNYMAN_LUNA_DAMAGE)
@@ -749,12 +762,30 @@ local function fn()
 
     inst:AddComponent("follower")
     inst.components.follower.maxfollowtime = TUNING.PIG_LOYALTY_MAXTIME
+    local old_Follower_OnSave = inst.components.follower.OnSave
+    inst.components.follower.OnSave = function(self, ...)
+        local data = old_Follower_OnSave(self, ...)
+
+        if self.inst:HasTag("adorned") then
+            print("isadorned")
+            data.cached_player_leader_userid = nil
+            data.cached_player_leader_timeleft = nil
+        end
+
+        return data
+    end
     
     inst:AddComponent("health")
     inst.components.health:SetMaxHealth(TUNING.BUNNYMAN_LUNA_HEALTH)
     inst.components.health:StartRegen(TUNING.BUNNYMAN_LUNA_HEALTH_REGEN_AMOUNT, TUNING.BUNNYMAN_LUNA_HEALTH_REGEN_PERIOD)
 
     inst:AddComponent("inventory")
+
+    inst:AddComponent("container")
+    inst.components.container:WidgetSetup("bunnyman_luna_container")
+    inst.components.container.restrictedtag = "witch"
+    inst.components.container.skipclosesnd = true
+    inst.components.container.skipopensnd = true
 
     inst:AddComponent("lootdropper")
     inst.components.lootdropper:SetLootSetupFn(LootSetupFunction)
@@ -793,10 +824,6 @@ local function fn()
     inst.components.hairgroomable:SetRewardCooldown(TUNING.BUNNYMAN_LUNA_GROOM_COOLDOWN)
     inst.components.hairgroomable:SetOnGroomFn(OnGroom)
 
-    inst:AddComponent("earadornable")
-
-    inst:AddComponent("clothable")
-
     inst:AddComponent("lunartransmutable")
 
     MakeMediumFreezableCharacter(inst, "manrabbit_torso")
@@ -805,15 +832,19 @@ local function fn()
 
     inst.transmutated = false
     inst.hairstyle = 1
+
     inst.Adorn = Adorn
     inst.RemoveAdornment = RemoveAdornment
     inst.Clothe = Clothe
     inst.RemoveClothes = RemoveClothes
-    inst.DropLunaLoot = DropLunaLoot
+
     inst.Transmute = Transmute
     inst.Detransmute = Detransmute
     inst.TransmutatedRevive = TransmutatedRevive
-    inst.TransmutatedRevive = TransmutatedExplosion
+    inst.TransmutatedExplosion = TransmutatedExplosion
+
+    inst.OnPlayerJoined = function(_, player) OnPlayerJoined(inst, player) end
+    inst.OnNewPlayerSpawned = function(_, player) OnNewPlayerSpawned(inst, player) end
 
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad
@@ -823,7 +854,7 @@ local function fn()
     inst:ListenForEvent("equip", UpdateHairstyle)
     inst:ListenForEvent("unequip", UpdateHairstyle)
 	inst:ListenForEvent("itemget", OnItemGet)
-    inst:ListenForEvent("droppedtarget", OnDroppedTarget)
+	inst:ListenForEvent("itemlose", OnItemLose)
 
     inst:SetBrain(brain)
     inst:SetStateGraph("SGbunnyman_luna")

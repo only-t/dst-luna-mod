@@ -47,17 +47,11 @@ local function OnEquipToModel(inst)
 	end
 end
 
-local function OnAttacked(owner, data)
-	if data and data.attacker then
-		if math.random() > TUNING.WITCHS_CARRAT_UPG_SLEEP_CHANCE then
-			return
-		end
-
-		if data.attacker.components.grogginess then
-			data.attacker.components.sleeper:AddGrogginess(TUNING.WITCHS_CARRAT_UPG_SLEEPINESS, TUNING.WITCHS_CARRAT_UPG_KNOCKOUT_TIME)
-		elseif data.attacker.components.sleeper then
-			data.attacker.components.sleeper:AddSleepiness(TUNING.WITCHS_CARRAT_UPG_SLEEPINESS, TUNING.WITCHS_CARRAT_UPG_KNOCKOUT_TIME)
-		end
+local function OnAttacked(owner)
+	if math.random() <= TUNING.WITCHS_CARRAT_UPG_SLEEP_CHANCE then
+		local cloud = SpawnPrefab("sleepcloud_lunar")
+		cloud.Transform:SetPosition(owner.Transform:GetWorldPosition())
+		cloud:SetOwner(owner)
 	end
 end
 

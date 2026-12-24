@@ -87,8 +87,8 @@ local function MakeCrown(prefab, data, assets, prefabs)
 
 		MakeInventoryPhysics(inst)
 
-		inst.AnimState:SetBank("sacred_crown")
-		inst.AnimState:SetBuild("sacred_crown")
+		inst.AnimState:SetBank(prefab)
+		inst.AnimState:SetBuild(prefab)
 		inst.AnimState:PlayAnimation("idle")
 
 		inst:AddTag("gestaltprotection")

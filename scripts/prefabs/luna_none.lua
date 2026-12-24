@@ -395,6 +395,28 @@ table.insert(prefabs, CreatePrefabSkin("ms_luna_archaic", {
 	skin_tags = { "BASE", "LUNA" }
 }))
 
+table.insert(prefabs, CreatePrefabSkin("ms_luna_confectioned", {
+	assets = {
+		Asset("ANIM", "anim/ms_luna_confectioned.zip"),
+		Asset("ANIM", "anim/ms_lunar_monster_confectioned.zip"),
+		Asset("ANIM", "anim/ms_ghost_luna_build_confectioned.zip")
+	},
+	skins = {
+		normal_skin = "ms_luna_confectioned",
+		lunar_monster_skin = "ms_lunar_monster_confectioned",
+		ghost_skin = "ms_ghost_luna_build_confectioned"
+	},
+
+	base_prefab = "luna",
+	build_name_override = "ms_luna_confectioned",
+
+	torso_untuck_builds = { "ms_luna_confectioned" },
+	type = "base",
+	rarity = "ModMade",
+
+	skin_tags = { "BASE", "LUNA" }
+}))
+
 table.insert(prefabs, CreatePrefabSkin("ms_luna_hazard", {
 	assets = {
 		Asset("ANIM", "anim/ms_lunar_monster_hazard.zip")

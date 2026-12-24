@@ -27,14 +27,6 @@ local function OnUnequip(inst, owner)
     owner.AnimState:Show("ARM_normal")
 end
 
-local function getDamage(inst, attacker, target)
-    if attacker:HasTag("merm_npc") then
-        return inst.non_merm_damage < attacker.components.combat.defaultdamage and attacker.components.combat.defaultdamage or inst.non_merm_damage
-    else
-        return inst.non_merm_damage
-    end
-end
-
 local swap_data = { sym_name = "swap_object", sym_build = "bunnyman_lunatool", bank = "bunnyman_lunatool" }
 
 local function fn()
@@ -55,7 +47,6 @@ local function fn()
 
     inst:AddTag("bunnyman_lunatool")
     inst:AddTag("tool")
-    inst:AddTag("weapon")
 
     inst.entity:SetPristine()
 
@@ -66,9 +57,6 @@ local function fn()
     inst:AddComponent("inspectable")
 
     inst:AddComponent("inventoryitem")
-
-    inst:AddComponent("weapon")
-    inst.components.weapon:SetDamage(getDamage)
 
     inst:AddComponent("tool")
     inst.components.tool:SetAction(ACTIONS.CHOP, TUNING.BUNNYMAN_LUNATOOL_EFFICIENCY)

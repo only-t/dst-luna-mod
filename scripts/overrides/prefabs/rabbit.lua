@@ -51,7 +51,7 @@ AddPrefabPostInit("rabbit", function(inst)
         return
     end
 
-    inst:AddComponent("lunartransmutable")
+    -- inst:AddComponent("lunartransmutable")
 
     inst.transmutated = false
 

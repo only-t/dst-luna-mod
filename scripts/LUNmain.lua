@@ -7,6 +7,9 @@ local overrides = {
         "bunnyman",
         "rabbit"
     },
+    components = {
+        "playeractionpicker"
+    },
     stategraphs = {
         "wilson",
         "wilson_client",
@@ -18,6 +21,9 @@ local overrides = {
     },
     screens = {
         "playerinfopopupscreen"
+    },
+    other = {
+        "actions"
     }
 }
 

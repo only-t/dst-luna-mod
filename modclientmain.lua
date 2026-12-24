@@ -1,3 +1,7 @@
+-- Convert GLOBAL to _G for easier writing
+env._G = GLOBAL._G
+GLOBAL.setfenv(1, env)
+
 Assets = {
 	Asset("IMAGE", "images/saveslot_portraits/luna.tex"),
 	Asset("ATLAS", "images/saveslot_portraits/luna.xml"),
@@ -68,6 +72,9 @@ Assets = {
 	Asset("IMAGE", "bigportraits/ms_luna_hazard.tex"),
 	Asset("ATLAS", "bigportraits/ms_luna_hazard.xml"),
 	
+	Asset("IMAGE", "bigportraits/ms_luna_confectioned.tex"),
+	Asset("ATLAS", "bigportraits/ms_luna_confectioned.xml"),
+	
 	Asset("DYNAMIC_ANIM", "anim/dynamic/ms_luna_hazard.zip"),
 	Asset("PKGREF", "anim/dynamic/ms_luna_hazard.dyn"),
 	
@@ -130,6 +137,7 @@ Assets = {
     Asset("ANIM", "anim/ms_luna_triumphant.zip"),
     Asset("ANIM", "anim/ms_luna_verdant.zip"),
     Asset("ANIM", "anim/ms_luna_victorian.zip"),
+    Asset("ANIM", "anim/ms_luna_confectioned.zip"),
 
 	-- Luna monster skins
     Asset("ANIM", "anim/lunar_monster.zip"),
@@ -151,6 +159,7 @@ Assets = {
     Asset("ANIM", "anim/ms_lunar_monster_triumphant.zip"),
     Asset("ANIM", "anim/ms_lunar_monster_verdant.zip"),
     Asset("ANIM", "anim/ms_lunar_monster_victorian.zip"),
+    Asset("ANIM", "anim/ms_lunar_monster_confectioned.zip"),
 
 	-- Luna ghost skins
 	Asset("ANIM", "anim/ghost_luna_build.zip"),
@@ -171,6 +180,7 @@ Assets = {
     Asset("ANIM", "anim/ms_ghost_luna_build_triumphant.zip"),
     Asset("ANIM", "anim/ms_ghost_luna_build_verdant.zip"),
     Asset("ANIM", "anim/ms_ghost_luna_build_victorian.zip"),
+    Asset("ANIM", "anim/ms_ghost_luna_build_confectioned.zip"),
 
 	-- Shepherd's Staff skins
     Asset("ANIM", "anim/shepherds_staff.zip"),
@@ -191,6 +201,7 @@ Assets = {
     Asset("ANIM", "anim/ms_shepherds_staff_triumphant.zip"),
     Asset("ANIM", "anim/ms_shepherds_staff_verdant.zip"),
     Asset("ANIM", "anim/ms_shepherds_staff_victorian.zip"),
+    Asset("ANIM", "anim/ms_shepherds_staff_confectioned.zip"),
 
 	-- Witch's Carrat skins
     Asset("ANIM", "anim/witchs_carrat.zip"),
@@ -211,6 +222,7 @@ Assets = {
     Asset("ANIM", "anim/ms_witchs_carrat_triumphant.zip"),
     Asset("ANIM", "anim/ms_witchs_carrat_verdant.zip"),
     Asset("ANIM", "anim/ms_witchs_carrat_victorian.zip"),
+    Asset("ANIM", "anim/ms_witchs_carrat_confectioned.zip"),
 	
     Asset("ANIM", "anim/player_idles_luna.zip"),
     Asset("ANIM", "anim/player_leap.zip"),
@@ -259,6 +271,20 @@ Assets = {
     Asset("ANIM", "anim/luna_transmutation.zip"),
     Asset("ANIM", "anim/leap_cane_fx.zip")
 }
+
+PrefabFiles = {
+	"luna_none",
+	"shepherds_staff_none",
+	"witchs_carrat_none"
+}
+
+modimport("scripts/env/envsetup")
+modimport("scripts/env/util")
+
+modimport("scripts/core/strings")
+modimport("scripts/core/tuning")
+modimport("scripts/core/img_registration")
+modimport("scripts/core/skins")
 
 -- The skins shown in the cycle view window on the character select screen.
 -- A good place to see what you can put in here is in skinutils.lua, in the function GetSkinModes

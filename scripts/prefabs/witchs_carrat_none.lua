@@ -221,4 +221,17 @@ table.insert(prefabs, CreatePrefabSkin("ms_witchs_carrat_archaic", {
     skin_tags = { "WITCHS_CARRAT" }
 }))
 
+table.insert(prefabs, CreatePrefabSkin("ms_witchs_carrat_confectioned", {
+    assets = {
+        Asset("ANIM", "anim/ms_witchs_carrat_confectioned.zip")
+    },
+    base_prefab = "witchs_carrat",
+    build_name_override = "ms_witchs_carrat_confectioned",
+
+    type = "item",
+    rarity = "ModMade",
+
+    skin_tags = { "WITCHS_CARRAT" }
+}))
+
 return unpack(prefabs)

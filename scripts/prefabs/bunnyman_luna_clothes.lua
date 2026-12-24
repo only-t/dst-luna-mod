@@ -17,6 +17,8 @@ local function fn()
     inst.AnimState:SetBuild("bunnyman_luna_clothes")
     inst.AnimState:PlayAnimation("idle")
 
+    inst:AddTag("bunnyman_clothes")
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
