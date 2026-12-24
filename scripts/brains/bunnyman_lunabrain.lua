@@ -363,7 +363,7 @@ function BunnymanLunaBrain:OnStart()
             WhileNode(function() return ShouldRetreat(self.inst) end, "LowHealth",
                 ChattyNode(self.inst, "RABBIT_RETREAT",
                     RunAway(self.inst, "scarytoprey", SEE_PLAYER_DIST, STOP_RUN_DIST))),
-            WhileNode(function() return self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown() end, "Attack Momentarily",
+            WhileNode(function() return (not self.inst.transmutated and self.inst.components.combat.target ~= nil) or (self.inst.transmutated and not self.inst.components.combat:InCooldown()) end, "Attack Momentarily",
                 ChaseAndAttack(self.inst, MAX_CHASE_TIME, MAX_CHASE_DIST)),
             WhileNode(function() return self.inst.transmutated and self.inst.components.combat.target ~= nil and self.inst.components.combat:InCooldown() end, "Dodge",
                 RunAway(self.inst, { getfn = GetRunAwayTarget }, RUN_AWAY_DIST, STOP_RUN_AWAY_DIST)),

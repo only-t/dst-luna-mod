@@ -105,7 +105,7 @@ local function OnGetItemFromPlayer(inst, giver, item)
         ) then
             if inst.components.combat:TargetIs(giver) then
                 inst.components.combat:SetTarget(nil)
-            elseif giver.components.leader ~= nil and not inst:HasTag("adorned") then
+            elseif giver.components.leader ~= nil and not inst:HasTag("adorned") and not inst.transmutated then
 				if giver.components.minigame_participator == nil then
 	                giver:PushEvent("makefriend")
 		            giver.components.leader:AddFollower(inst)
@@ -410,14 +410,24 @@ local function TransmutatedExplosion(inst)
 
     for i, ent in ipairs(ents) do
         if ent:IsValid() and not ent.components.health:IsDead() and
-        (ent.components.follower == nil or ent.components.follower:GetLeader() ~= inst.components.follower:GetLeader()) then
+        (ent.components.follower == nil or ent.components.follower:GetLeader() == nil or ent.components.follower:GetLeader() ~= inst.components.follower:GetLeader()) then
             ent.components.combat:GetAttacked(inst, TUNING.BUNNYMAN_LUNA_TRANSMUTATED_EXPLOSION_DAMAGE)
         end
     end
+
+    local explosion_fx = SpawnPrefab("explode_small")
+    explosion_fx.Transform:SetPosition(x, y, z)
 end
 
 local function TransmutatedRevive(inst)
     inst.persists = false
+
+    if inst.lunar_fx then
+        inst.lunar_fx:Show()
+        inst.lunar_fx.AnimState:SetBuild("brightmare_gestalt_head_evolved")
+	    inst.lunar_fx.AnimState:PlayAnimation("wx78_lunar_affinity_fx_2", true)
+		inst.lunar_fx.AnimState:SetFrame(math.random(inst.lunar_fx.AnimState:GetCurrentAnimationNumFrames()) - 1)
+    end
 
     inst.components.combat.externaldamagemultipliers:SetModifier(inst, TUNING.BUNNYMAN_LUNA_TRANSMUTATED_REVIVE_DMG_MULT, "adrenaline_revive")
     inst.components.health:SetPercent(1)
@@ -482,12 +492,11 @@ end
 
 local TryDetransmutation
 
--- local function OnLeaderChangedTransmutated(inst)
---     if not inst.components.health:IsDead() then
---         inst.components.lunartransmutable:Detransmute()
---         -- TryDetransmutation(inst, true)
---     end
--- end
+local function OnLeaderChangedTransmutated(inst)
+    if not inst.components.health:IsDead() then
+        TryDetransmutation(inst, true)
+    end
+end
 
 local function Transmute(inst, doer)
     if inst.transmutated then
@@ -537,7 +546,7 @@ local function Transmute(inst, doer)
     inst.components.combat:SetAttackPeriod(TUNING.BUNNYMAN_LUNA_TRANSMUTATED_ATTACK_PERIOD)
 
     inst:ListenForEvent("onattackother", OnAttackOtherTransmutated)
-    -- inst:ListenForEvent("leaderchanged", OnLeaderChangedTransmutated)
+    inst:ListenForEvent("leaderchanged", OnLeaderChangedTransmutated)
     inst:ListenForEvent("minhealth", OnHitMinHealthTransmutated)
 end
 
@@ -546,14 +555,19 @@ local function Detransmute(inst)
         return
     end
 
-    RemoveAdornment(inst)
-
     inst.transmutated = false
 
     inst.AnimState:SetBuild("luna_manrabbit_build")
 
     if inst:HasTag("clothed") then
         SetClothesSymbols(inst, "luna_manrabbit_clothes")
+    end
+
+    if inst:HasTag("adorned") then
+        SetFlowerSymbol(inst, "luna_manrabbit_flower")
+    else
+        inst.components.follower.neverexpire = nil
+        inst.components.follower:SetLeader(nil)
     end
 
     UpdateHairstyle(inst)
@@ -567,9 +581,6 @@ local function Detransmute(inst)
 
     inst.components.hairgroomable:SetReward(TUNING.BUNNYMAN_LUNA_GROOM_REWARD)
 
-    inst.components.follower.neverexpire = nil
-    inst.components.follower:SetLeader(nil)
-
     inst.components.health:SetMaxHealth(TUNING.BUNNYMAN_LUNA_HEALTH)
     inst.components.health.nofadeout = false
     inst.components.health:SetMinHealth(nil)
@@ -582,7 +593,7 @@ local function Detransmute(inst)
     inst.components.combat:SetAttackPeriod(TUNING.BUNNYMAN_LUNA_ATTACK_PERIOD)
 
     inst:RemoveEventCallback("onattackother", OnAttackOtherTransmutated)
-    -- inst:RemoveEventCallback("leaderchanged", OnLeaderChangedTransmutated)
+    inst:RemoveEventCallback("leaderchanged", OnLeaderChangedTransmutated)
     inst:RemoveEventCallback("minhealth", OnHitMinHealthTransmutated)
 end
 
@@ -602,7 +613,7 @@ TryDetransmutation = function(inst, forcetask)
             inst.detransmute_task = nil
         end
 
-        inst:PushEvent("detransmute")
+        inst.components.lunartransmutable:Detransmute()
     end
 end
 

@@ -235,13 +235,19 @@ local states = {
         tags = { "busy" },
 
         onenter = function(inst)
+            if inst.lunar_fx then
+                inst.lunar_fx:Hide()
+            end
+
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("death")
             inst.SoundEmitter:PlaySound("dontstarve/creatures/bunnyman/death")
+
+            inst.components.health:StopRegen()
         end,
 
         timeline = {
-            TimeEvent(60 * FRAMES, function(inst)
+            TimeEvent(75 * FRAMES, function(inst)
                 inst.sg:GoToState("revive")
             end)
         }
