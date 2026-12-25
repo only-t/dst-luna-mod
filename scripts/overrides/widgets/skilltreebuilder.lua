@@ -1,6 +1,6 @@
 require("util")
 
-local CURSOR_SCALE = 0.3
+local CURSOR_SCALE = 0.6
 
 local TILESIZE = 40
 local ATLAS = "images/skilltree/luna_skilltree.xml"
@@ -96,7 +96,7 @@ SkillTreeBuilder.SpawnLunarCursor = function(self)
     self.root.lunar_cursor:GetAnimState():SetBank("luna_cursor")
     self.root.lunar_cursor:GetAnimState():SetBuild("luna_cursor")
     self.root.lunar_cursor:GetAnimState():PlayAnimation("idle")
-    self.root.lunar_cursor:GetAnimState():SetScale(CURSOR_SCALE, CURSOR_SCALE)
+    self.root.lunar_cursor:SetScale(CURSOR_SCALE, CURSOR_SCALE)
     self.root.lunar_cursor:SetClickable(false)
 
     if _G.TheInput:ControllerAttached() then

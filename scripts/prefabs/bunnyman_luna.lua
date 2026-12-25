@@ -901,9 +901,6 @@ local function lunar_fx()
 	inst.Transform:SetFourFaced()
 
 	inst.AnimState:SetBank("wx78_lunar_affinity_fx")
-	-- inst.AnimState:SetBuild("brightmare_gestalt_head_evolved")
-	-- inst.AnimState:SetBuild("lunarthrall_plant_front")
-	-- inst.AnimState:PlayAnimation("wx78_lunar_affinity_fx_1", true)
     inst.AnimState:SetScale(0.6, 0.6)
 
 	inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
