@@ -61,7 +61,8 @@ local item_images = {
     "leap_cane_upg",
     "sacred_crown_upg",
     "luna_fertilizer",
-    "bunnyman_lunatool"
+    "bunnyman_lunatool",
+    "luna_carrot_altar"
 }
 
 for i, image in ipairs(item_images) do

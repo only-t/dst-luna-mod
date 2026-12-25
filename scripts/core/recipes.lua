@@ -263,12 +263,24 @@ AddRecipe2(
 	{ _G.Ingredient(_G.CHARACTER_INGREDIENT.HEALTH, 20), _G.Ingredient("carrot", 5) },
 	_G.TECH.SCIENCE_TWO,
 	{
-		-- atlas = "images/inventoryimages/luna_inventoryimages.xml",
-		-- image = "luna_fertilizer.tex",
 		builder_tag = "witch",
         builder_skill = "no_rabbit_will_be_forgotten"
 	},
 	{ "CHARACTER" }
+)
+
+AddRecipe2(
+	"luna_carrot_altar",
+	{ _G.Ingredient("moonglass", 5), _G.Ingredient("rocks", 5), _G.Ingredient("petals", 5) },
+	_G.TECH.SCIENCE_TWO,
+	{
+		atlas = "images/inventoryimages/luna_inventoryimages.xml",
+		image = "luna_carrot_altar.tex",
+		placer = "luna_carrot_altar_placer",
+		builder_tag = "witch",
+        builder_skill = "civilization"
+	},
+	{ "CHARACTER", "STRUCTURES" }
 )
 
 _G.DeconstructRecipe("rabbithouse_luna_lvl2", { _G.Ingredient("boards", 6), _G.Ingredient("carrot", 7), _G.Ingredient("manrabbit_tail", 6) })

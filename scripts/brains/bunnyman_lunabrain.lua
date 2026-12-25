@@ -286,6 +286,10 @@ local function PickupTool(inst)
     end
 end
 
+local function FindAltar(inst)
+    return FindEntity(inst, TUNING.LUNA_CARROT_ALTAR_GIFTING_RADIUS, nil, { "luna_altar" })
+end
+
 local function IsDeciduousTreeMonster(guy)
     return guy.monster and guy.prefab == "deciduoustree"
 end
@@ -301,23 +305,15 @@ end
 
 local function TILL_starterfn(inst, finddist)
     local leader = GetLeader(inst)
-    return leader and
-    leader.components.skilltreeupdater and leader.components.skilltreeupdater:IsActivated("new_powers_2") and
-    leader.sg and leader.sg:HasStateTag("tilling")
+    return leader and leader.sg and leader.sg:HasStateTag("tilling")
 end
 
 local function DIG_starterfn(inst, finddist)
     local leader = GetLeader(inst)
-    return leader and
-    leader.components.skilltreeupdater and leader.components.skilltreeupdater:IsActivated("new_powers_2") and
-    leader.sg and leader.sg:HasStateTag("digging")
+    return leader and leader.sg and leader.sg:HasStateTag("digging")
 end
 
 local function CHOP_starterfn(inst, finddist)
-    if inst.tree_target then
-        return true
-    end
-
     local leader = GetLeader(inst)
     return (leader and
     leader.components.skilltreeupdater and leader.components.skilltreeupdater:IsActivated("new_powers_1") and
@@ -330,6 +326,149 @@ local function MINE_starterfn(inst, finddist)
     return leader and
     leader.components.skilltreeupdater and leader.components.skilltreeupdater:IsActivated("new_powers_1") and
     leader.sg and leader.sg:HasStateTag("mining")
+end
+
+local SOILMUST = { "soil" }
+local SOILMUSTNOT = { "merm_soil_blocker", "farm_debris", "NOBLOCK" }
+local function CollectTillSites(inst, digsites, tile)
+    local cent = Vector3(TheWorld.Map:GetTileCenterPoint(tile[1], 0, tile[2]))
+    local soils = TheSim:FindEntities(cent.x, 0, cent.z, 2, SOILMUST, SOILMUSTNOT)
+
+    if #soils < 9 then
+        local dist = 4 / 3
+        for dx = -dist, dist, dist do
+            for dz = -dist, dist, dist do
+                local localsoils = TheSim:FindEntities(cent.x + dx, 0, cent.z + dz, 0.21, SOILMUST, SOILMUSTNOT)
+                if #localsoils < 1 and TheWorld.Map:CanTillSoilAtPoint(cent.x + dx, 0, cent.z + dz) then
+                    table.insert(digsites, { pos = Vector3(cent.x + dx, 0, cent.z + dz), tile = tile })
+                end
+            end
+        end
+    end
+
+    return digsites
+end
+
+local function FindTillPosition(inst)
+    local tiles = {  }
+    if not inst.digtile then
+        local RANGE = 4
+        local pos = Vector3(inst.Transform:GetWorldPosition())
+
+        for x = -RANGE, RANGE, 1 do
+            for z = -RANGE, RANGE, 1 do
+                local tx = pos.x + (x * 4)
+                local tz = pos.z + (z * 4)
+                local tile = TheWorld.Map:GetTileAtPoint(tx, 0, tz)
+                if tile == WORLD_TILES.FARMING_SOIL then
+                    table.insert(tiles,{ tx, tz })
+                end
+            end
+        end
+    else
+        table.insert(tiles,inst.digtile)
+    end
+
+    local digsites = {  }
+    for i, tile in ipairs(tiles)do
+        digsites = CollectTillSites(inst, digsites, tile)
+    end
+
+    if #digsites > 0 then
+        local pos = digsites[math.random(1, #digsites)].pos
+        inst.digtile = digsites[math.random(1, #digsites)].tile
+
+        return pos
+    end
+
+    inst.digtile = nil
+end
+
+local function IsDigValid(guy, inst)
+    return guy.components.workable and guy.components.workable:GetWorkAction() == ACTIONS.DIG
+end
+
+local DIG_ONEOF_TAGS = { "farm_debris", "tree" }
+local DIG_CANT_TAGS = { "carnivalgame_part", "event_trigger", "waxedplant" }
+local function AltarDig(inst)
+    local altar = FindAltar(inst)
+    if altar == nil or altar.offering == nil then
+        return
+    end
+
+    local target = FindEntity(altar, TUNING.LUNA_CARROT_ALTAR_FIND_WORK_RADIUS, IsDigValid, nil, DIG_CANT_TAGS, DIG_ONEOF_TAGS)
+    if target then
+        return BufferedAction(inst, target, ACTIONS.DIG)
+    end
+end
+
+local function AltarTill(inst)
+    local altar = FindAltar(inst)
+    if altar == nil or altar.offering == nil then
+        return
+    end
+
+    local pos = FindTillPosition(inst)
+    local tool = inst.components.inventory ~= nil and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) or nil
+    if pos then
+        pos = Vector3(pos.x - 0.02 + math.random() * 0.04, 0, pos.z - 0.02 + math.random() * 0.04)
+
+        local marker = SpawnPrefab("merm_soil_marker")
+        marker.Transform:SetPosition(pos.x, pos.y, pos.z)
+        return BufferedAction(inst, nil, ACTIONS.TILL, tool, pos)
+    end
+end
+
+local CHOP_TAGS = { "CHOP_workable" }
+local CHOP_CANT_TAGS = { "carnivalgame_part", "event_trigger", "waxedplant" }
+local function AltarChop(inst)
+    local altar = FindAltar(inst)
+    if altar == nil or altar.offering == nil then
+        return
+    end
+
+    local target = FindEntity(altar, TUNING.LUNA_CARROT_ALTAR_FIND_WORK_RADIUS, nil, CHOP_TAGS, CHOP_CANT_TAGS)
+    target = FindDeciduousTreeMonster(inst, TUNING.LUNA_CARROT_ALTAR_FIND_WORK_RADIUS) or target
+    if target then
+        return BufferedAction(inst, target, ACTIONS.CHOP)
+    end
+end
+
+local MINE_TAGS = { "MINE_workable" }
+local MINE_CANT_TAGS = { "carnivalgame_part", "event_trigger", "waxedplant" }
+local function AltarMine(inst)
+    local altar = FindAltar(inst)
+    if altar == nil or altar.offering == nil then
+        return
+    end
+
+    local target = FindEntity(altar, TUNING.LUNA_CARROT_ALTAR_FIND_WORK_RADIUS, nil, MINE_TAGS, MINE_CANT_TAGS)
+    if target then
+        return BufferedAction(inst, target, ACTIONS.MINE)
+    end
+end
+
+local function GiveAltarGift(inst)
+    local altar = FindAltar(inst)
+    if altar and altar.owner and altar.owner:IsValid() and altar.gifting_bunny == nil and inst:GetDistanceSqToInst(altar.owner) <= 16 * 16 then
+        local giftprefab = altar:PickGift()
+        if giftprefab then
+            local gift = SpawnPrefab(giftprefab)
+            local buffaction = BufferedAction(inst, altar.owner, ACTIONS.GIVE, gift)
+            buffaction:AddSuccessAction(function()
+                altar:ResetCooldown()
+                altar.gifting_bunny = nil
+            end)
+            buffaction:AddFailAction(function()
+                gift:Remove()
+                altar.gifting_bunny = nil
+            end)
+
+            altar.gifting_bunny = inst
+
+            return buffaction
+        end
+    end
 end
 
 local function GetRunAwayTarget(inst)
@@ -353,74 +492,82 @@ local BunnymanLunaBrain = Class(Brain, function(self, inst)
 end)
 
 function BunnymanLunaBrain:OnStart()
-    local root =
-        PriorityNode({
-            IfNode(function() return not self.inst:HasTag("clothed") end, "NoClothes", 
-                BrainCommon.PanicWhenScared(self.inst, 0.25, "RABBIT_PANICBOSS")),
-            WhileNode( function() return self.inst.components.hauntable and self.inst.components.hauntable.panic end, "PanicHaunted",
-                ChattyNode(self.inst, "RABBIT_PANICHAUNT",
-                    Panic(self.inst))),
-            WhileNode(function() return self.inst.components.health.takingfiredamage end, "OnFire",
-                ChattyNode(self.inst, "RABBIT_PANICFIRE",
-                    Panic(self.inst))),
-            WhileNode(function() return BrainCommon.ShouldAvoidElectricFence(self.inst) end, "Shocked",
-                ChattyNode(self.inst, "RABBIT_PANICELECTRICITY",
-                    AvoidElectricFence(self.inst))),
-            WhileNode(function() return ShouldRetreat(self.inst) end, "LowHealth",
-                ChattyNode(self.inst, "RABBIT_RETREAT",
-                    RunAway(self.inst, "scarytoprey", SEE_PLAYER_DIST, STOP_RUN_DIST))),
-            WhileNode(function() return ShouldChaseAndAttack(self.inst) end, "Attack Momentarily",
-                ChaseAndAttack(self.inst, MAX_CHASE_TIME, MAX_CHASE_DIST)),
-            WhileNode(function() return self.inst.transmutated and self.inst.components.combat.target ~= nil and self.inst.components.combat:InCooldown() end, "Dodge",
-                RunAway(self.inst, { getfn = GetRunAwayTarget }, RUN_AWAY_DIST, STOP_RUN_AWAY_DIST)),
+    local root = PriorityNode({
+        IfNode(function() return not self.inst:HasTag("clothed") end, "NoClothes", 
+            BrainCommon.PanicWhenScared(self.inst, 0.25, "RABBIT_PANICBOSS")),
+        WhileNode( function() return self.inst.components.hauntable and self.inst.components.hauntable.panic end, "PanicHaunted",
+            ChattyNode(self.inst, "RABBIT_PANICHAUNT",
+                Panic(self.inst))),
+        WhileNode(function() return self.inst.components.health.takingfiredamage end, "OnFire",
+            ChattyNode(self.inst, "RABBIT_PANICFIRE",
+                Panic(self.inst))),
+        WhileNode(function() return BrainCommon.ShouldAvoidElectricFence(self.inst) end, "Shocked",
+            ChattyNode(self.inst, "RABBIT_PANICELECTRICITY",
+                AvoidElectricFence(self.inst))),
+        WhileNode(function() return ShouldRetreat(self.inst) end, "LowHealth",
             ChattyNode(self.inst, "RABBIT_RETREAT",
-                RunAway(self.inst, hunterparams_scarer, SEE_SCARER_DIST, STOP_SCARER_DIST)),
-            FaceEntity(self.inst, GetFacingTargetFn, KeepFacingTargetFn),
-            DoAction(self.inst, PickupTool, "collect tool", true),
-            IfNode(function() return NeedsToolAndFoundTool(self.inst) end, "needs a tool",
-            PriorityNode({
-                Leash(self.inst, GetClosestToolShedPosition, 2.1, 2, true),
-                DoAction(self.inst, CollectTool, "collect tool", true)
-            }, 0.25)),
-            WhileNode(function() return HasDigTool(self.inst) end, "Garden with tool",
+                RunAway(self.inst, "scarytoprey", SEE_PLAYER_DIST, STOP_RUN_DIST))),
+        WhileNode(function() return ShouldChaseAndAttack(self.inst) end, "Attack Momentarily",
+            ChaseAndAttack(self.inst, MAX_CHASE_TIME, MAX_CHASE_DIST)),
+        WhileNode(function() return self.inst.transmutated and self.inst.components.combat.target ~= nil and self.inst.components.combat:InCooldown() end, "Dodge",
+            RunAway(self.inst, { getfn = GetRunAwayTarget }, RUN_AWAY_DIST, STOP_RUN_AWAY_DIST)),
+        ChattyNode(self.inst, "RABBIT_RETREAT",
+            RunAway(self.inst, hunterparams_scarer, SEE_SCARER_DIST, STOP_SCARER_DIST)),
+        DoAction(self.inst, GiveAltarGift, "give_gift", true),
+        FaceEntity(self.inst, GetFacingTargetFn, KeepFacingTargetFn),
+        DoAction(self.inst, PickupTool, "collect tool", true),
+        IfNode(function() return NeedsToolAndFoundTool(self.inst) end, "needs a tool",
+        PriorityNode({
+            Leash(self.inst, GetClosestToolShedPosition, 2.1, 2, true),
+            DoAction(self.inst, CollectTool, "collect tool", true)
+        }, 0.25)),
+        WhileNode(function() return HasDigTool(self.inst) end, "Garden with tool",
             BrainCommon.NodeAssistLeaderDoAction(self, {
                 starter = TILL_starterfn,
                 action = "TILL",
                 chatterstring = "BUNNYMAN_LUNA_TALK_HELP_TILL",
-            })),
-            WhileNode(function() return HasDigTool(self.inst) end, "dig stump with tool",
+                shouldrun = true
+            })
+        ),
+        WhileNode(function() return HasDigTool(self.inst) end, "dig stump with tool",
             BrainCommon.NodeAssistLeaderDoAction(self, {
                 starter = DIG_starterfn,
                 action = "DIG",
                 chatterstring = "BUNNYMAN_LUNA_TALK_HELP_DIG",
-            })),
-            BrainCommon.NodeAssistLeaderDoAction(self, {
-                starter = CHOP_starterfn,
-                action = "CHOP",
-                chatterstring = "BUNNYMAN_LUNA_TALK_HELP_CHOP",
                 shouldrun = true
-            }),
-            BrainCommon.NodeAssistLeaderDoAction(self, {
-                starter = MINE_starterfn,
-                action = "MINE",
-                chatterstring = "BUNNYMAN_LUNA_TALK_HELP_MINE",
-                shouldrun = true
-            }),
-            WhileNode(function() return IsHomeOnFire(self.inst) end, "OnFire",
-                ChattyNode(self.inst, "RABBIT_PANICHOUSEFIRE",
-                    Panic(self.inst))),
-            WhileNode(function() return TheWorld.state.isacidraining end, "IsAcidRaining",
-                DoAction(self.inst, GoHomeAction, "go home", true), 1),
-            FaceEntity(self.inst, GetTraderFn, KeepTraderFn),
-            DoAction(self.inst, FindFoodAction),
-            Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, true),
-            WhileNode(function() return TheWorld.state.iscaveday end, "IsDay",
-                DoAction(self.inst, GoHomeAction, "go home", true), 1),
-            Leash(self.inst, GetNoLeaderHomePos, LEASH_MAX_DIST, LEASH_RETURN_DIST),
-            WhileNode(function() return self.inst.adrenalined end, "adrenaline_panic",
-                Panic(self.inst)),
-            Wander(self.inst, GetNoLeaderHomePos, MAX_WANDER_DIST)
-        }, 0.5)
+            })
+        ),
+        BrainCommon.NodeAssistLeaderDoAction(self, {
+            starter = CHOP_starterfn,
+            action = "CHOP",
+            chatterstring = "BUNNYMAN_LUNA_TALK_HELP_CHOP",
+            shouldrun = true
+        }),
+        BrainCommon.NodeAssistLeaderDoAction(self, {
+            starter = MINE_starterfn,
+            action = "MINE",
+            chatterstring = "BUNNYMAN_LUNA_TALK_HELP_MINE",
+            shouldrun = true
+        }),
+        WhileNode(function() return IsHomeOnFire(self.inst) end, "OnFire",
+            ChattyNode(self.inst, "RABBIT_PANICHOUSEFIRE",
+                Panic(self.inst))),
+        WhileNode(function() return TheWorld.state.isacidraining end, "IsAcidRaining",
+            DoAction(self.inst, GoHomeAction, "go home", true), 1),
+        FaceEntity(self.inst, GetTraderFn, KeepTraderFn),
+        DoAction(self.inst, FindFoodAction),
+        Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, true),
+        WhileNode(function() return TheWorld.state.iscaveday end, "IsDay",
+            DoAction(self.inst, GoHomeAction, "go home", true), 1),
+        DoAction(self.inst, AltarDig, "altar_dig", true),
+        DoAction(self.inst, AltarTill, "altar_till", true),
+        DoAction(self.inst, AltarChop, "altar_chop", true),
+        DoAction(self.inst, AltarMine, "altar_mine", true),
+        Leash(self.inst, GetNoLeaderHomePos, LEASH_MAX_DIST, LEASH_RETURN_DIST),
+        WhileNode(function() return self.inst.adrenalined end, "adrenaline_panic",
+            Panic(self.inst)),
+        Wander(self.inst, GetNoLeaderHomePos, MAX_WANDER_DIST)
+    }, 0.5)
 
     self.bt = BT(self.inst, root)
 end

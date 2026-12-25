@@ -299,18 +299,18 @@ local function fn()
     inst.entity:AddMiniMapEntity()
     inst.entity:AddNetwork()
 
-    inst.MiniMapEntity:SetIcon("bunnyman_luna_toolshed.tex")
-
     MakeObstaclePhysics(inst, 0.5)
-
-    inst:AddTag("structure")
-    inst:AddTag("bunnyman_luna_toolshed")
 
     inst.AnimState:SetBank("merm_toolshed")
     inst.AnimState:SetBuild("bunnyman_luna_toolshed")
     inst.AnimState:PlayAnimation("idle")
 
     inst.AnimState:Hide("NOUPGRADED")
+
+    inst.MiniMapEntity:SetIcon("bunnyman_luna_toolshed.tex")
+
+    inst:AddTag("structure")
+    inst:AddTag("bunnyman_luna_toolshed")
 
     if not TheNet:IsDedicated() then
         inst:AddComponent("deployhelper")

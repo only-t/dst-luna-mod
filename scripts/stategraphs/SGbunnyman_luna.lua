@@ -19,7 +19,8 @@ local actionhandlers = {
     ActionHandler(ACTIONS.CHOP, tool_or_chop),
     ActionHandler(ACTIONS.MINE, tool_or_mine),
     ActionHandler(ACTIONS.DIG, tool_or_chop),
-    ActionHandler(ACTIONS.TILL, "use_tool")
+    ActionHandler(ACTIONS.TILL, "use_tool"),
+    ActionHandler(ACTIONS.GIVE, "give")
 }
 
 local events = {
@@ -198,6 +199,28 @@ local states = {
         events = {
             EventHandler("animover", function(inst)
                 inst.sg:GoToState("idle")
+            end)
+        }
+    }),
+
+    State({
+        name = "give",
+        tags = { "busy" },
+
+        onenter = function(inst)
+            inst.Physics:Stop()
+            inst.AnimState:PlayAnimation("pig_take")
+        end,
+
+        timeline = {
+            TimeEvent(12 * FRAMES, function(inst)
+                inst:PerformBufferedAction()
+            end)
+        },
+
+        events = {
+            EventHandler("animover", function(inst)
+                inst.sg:GoToState("cheer")
             end)
         }
     }),

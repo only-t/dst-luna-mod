@@ -23,6 +23,7 @@ local function MakeFood(prefab, foodtype, values, extradata)
 		
 		inst:AddTag("carrot")
 		inst:AddTag("preparedfood")
+		inst:AddTag("luna_altar_acceptable")
 
 		if extradata.tags then
 			for i, tag in ipairs(extradata.tags) do

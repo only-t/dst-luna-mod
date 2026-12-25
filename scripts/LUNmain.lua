@@ -5,7 +5,9 @@ local overrides = {
         "razor",
         "lunarthrall_plant",
         "bunnyman",
-        "rabbit"
+        "rabbit",
+        "carrot",
+        "carrot_cooked"
     },
     components = {
         "playeractionpicker",

@@ -269,7 +269,8 @@ Assets = {
     Asset("ANIM", "anim/bunnyman_lunatool.zip"),
     Asset("ANIM", "anim/bunnyman_luna_toolshed.zip"),
     Asset("ANIM", "anim/luna_transmutation.zip"),
-    Asset("ANIM", "anim/leap_cane_fx.zip")
+    Asset("ANIM", "anim/leap_cane_fx.zip"),
+    Asset("ANIM", "anim/luna_carrot_altar.zip")
 }
 
 PrefabFiles = {
@@ -296,7 +297,8 @@ PrefabFiles = {
 	"shepherds_staff_proj",
 	"bunnyman_lunatool",
 	"bunnyman_luna_toolshed",
-	"luna_fertilizer"
+	"luna_fertilizer",
+	"luna_carrot_altar"
 }
 
 modimport("scripts/env/envsetup")

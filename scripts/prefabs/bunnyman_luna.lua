@@ -668,26 +668,6 @@ TryDetransmutation = function(inst, forcetask)
     end
 end
 
-local function OnPlayerJoined(inst, player)
-    if player.userid == inst.leader_userid then
-        inst.leader_userid = nil
-        inst:RemoveEventCallback("ms_playerjoined", inst.OnPlayerJoined, TheWorld)
-        inst:RemoveEventCallback("ms_newplayerspawned", inst.OnNewPlayerSpawned, TheWorld)
-
-        inst:Adorn(player)
-    end
-end
-
-local function OnNewPlayerSpawned(inst, player)
-    if player.userid == inst.leader_userid then
-        inst.leader_userid = nil
-        inst:RemoveEventCallback("ms_playerjoined", inst.OnPlayerJoined, TheWorld)
-        inst:RemoveEventCallback("ms_newplayerspawned", inst.OnNewPlayerSpawned, TheWorld)
-
-        inst:Adorn(player)
-    end
-end
-
 local function OnSave(inst, data)
     data.hairstyle = inst.hairstyle
 
@@ -903,9 +883,6 @@ local function fn()
     inst.Detransmute = Detransmute
     inst.TransmutatedRevive = TransmutatedRevive
     inst.TransmutatedExplosion = TransmutatedExplosion
-
-    inst.OnPlayerJoined = function(_, player) OnPlayerJoined(inst, player) end
-    inst.OnNewPlayerSpawned = function(_, player) OnNewPlayerSpawned(inst, player) end
 
     inst.OnPlayerDespawn = function(_, data) OnPlayerDespawn(inst, data) end
 
