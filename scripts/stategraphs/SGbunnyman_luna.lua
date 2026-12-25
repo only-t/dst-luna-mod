@@ -211,23 +211,12 @@ local states = {
             inst.AnimState:PlayAnimation("death")
             inst.SoundEmitter:PlaySound("dontstarve/creatures/bunnyman/death")
           
-            if data.poststate ~= "revive" or inst.adrenalined then
-                inst.causeofdeath = data ~= nil and data.afflicter or nil  
-                RemovePhysicsColliders(inst)
-                inst:DropDeathLoot()
-                inst.components.container:DropEverything()
-            end
+            inst.causeofdeath = data ~= nil and data.afflicter or nil
 
-            inst.sg.statemem.revive = data.poststate == "revive"
-        end,
-
-        timeline = {
-            TimeEvent(60 * FRAMES, function(inst)
-                if inst.sg.statemem.revive and not inst.adrenalined then
-                    inst.sg:GoToState("revive")
-                end
-            end)
-        }
+            RemovePhysicsColliders(inst)
+            inst:DropDeathLoot()
+            inst.components.container:DropEverything()
+        end
     }),
 
     State({
@@ -235,6 +224,8 @@ local states = {
         tags = { "busy" },
 
         onenter = function(inst)
+            inst.Light:Enable(false)
+
             if inst.lunar_fx then
                 inst.lunar_fx:Hide()
             end
@@ -258,15 +249,19 @@ local states = {
         tags = { "busy" },
 
         onenter = function(inst)
-            if inst.TransmutatedRevive then
-                inst:TransmutatedRevive()
-            end
-
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("trans_beard_pre")
             inst.AnimState:PushAnimation("trans_rabbit_pst", false)
             inst.SoundEmitter:PlaySound("dontstarve/creatures/bunnyman/happy")
         end,
+
+        timeline = {
+            TimeEvent(5 * FRAMES, function(inst)
+                if inst.TransmutatedRevive then
+                    inst:TransmutatedRevive()
+                end
+            end)
+        },
 
         events = {
             EventHandler("animqueueover", function(inst)
@@ -281,20 +276,15 @@ local states = {
 
         onenter = function(inst)
             inst.Physics:Stop()
-            inst.AnimState:PlayAnimation("trans_beard_pre")
+            inst.AnimState:PlayAnimation("trans_beard_pre", false)
             inst.SoundEmitter:PlaySound("dontstarve/creatures/bunnyman/death")
         end,
 
         events = {
             EventHandler("animover", function(inst)
-                inst:DropDeathLoot()
-                inst.components.container:DropEverything()
-                
                 if inst.TransmutatedExplosion then
                     inst:TransmutatedExplosion()
                 end
-
-                inst:Remove()
             end)
         }
     }),

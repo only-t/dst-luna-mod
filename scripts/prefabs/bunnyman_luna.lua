@@ -293,6 +293,10 @@ local function Adorn(inst, doer)
 
     inst:AddTag("adorned")
 
+    inst.Light:SetFalloff(0.5)
+    inst.Light:SetIntensity(0.7)
+    inst.Light:SetRadius(1)
+
     if not inst.transmutated then -- Transmutation has priority
         inst.components.follower.neverexpire = true
         inst.components.follower:SetLeader(doer)
@@ -313,6 +317,10 @@ local function RemoveAdornment(inst)
     else
         return
     end
+
+    inst.Light:SetFalloff(0.7)
+    inst.Light:SetIntensity(0.5)
+    inst.Light:SetRadius(0.5)
 
     if not inst.transmutated then -- Transmutation has priority
         inst.components.follower.neverexpire = nil
@@ -362,6 +370,7 @@ local function Clothe(inst)
     inst:PushEvent("cheer")
 
     inst.components.health.externalabsorbmodifiers:SetModifier(inst, TUNING.BUNNYMAN_LUNA_CLOTHED_ABSORB, "clothed_absorb")
+    inst.components.combat.panic_thresh = nil
 end
 
 local function RemoveClothes(inst)
@@ -372,6 +381,7 @@ local function RemoveClothes(inst)
     end
 
     inst.components.health.externalabsorbmodifiers:RemoveModifier(inst, "clothed_absorb")
+    inst.components.combat.panic_thresh = TUNING.BUNNYMAN_LUNA_PANIC_THRESH
 
     ClearClothesSymbols(inst)
 end
@@ -417,15 +427,24 @@ local function TransmutatedExplosion(inst)
 
     local explosion_fx = SpawnPrefab("explode_small")
     explosion_fx.Transform:SetPosition(x, y, z)
+
+    inst:DropDeathLoot()
+    inst.components.container:DropEverything()
+
+    inst:Remove()
 end
 
 local function TransmutatedRevive(inst)
     inst.persists = false
 
+    inst.Light:Enable(true)
+
     if inst.lunar_fx then
         inst.lunar_fx:Show()
         inst.lunar_fx.AnimState:SetBuild("brightmare_gestalt_head_evolved")
 	    inst.lunar_fx.AnimState:PlayAnimation("wx78_lunar_affinity_fx_2", true)
+        inst.lunar_fx.AnimState:SetMultColour(1, 1, 1, 0.35)
+        inst.lunar_fx.AnimState:SetLightOverride(0.25)
 		inst.lunar_fx.AnimState:SetFrame(math.random(inst.lunar_fx.AnimState:GetCurrentAnimationNumFrames()) - 1)
     end
 
@@ -449,8 +468,6 @@ local function TransmutatedRevive(inst)
 end
 
 local function OnHitMinHealthTransmutated(inst)
-    inst.Light:Enable(false)
-
     local leader = inst.components.follower:GetLeader()
     if leader and leader.components.skilltreeupdater and leader.components.skilltreeupdater:IsActivated("adrenaline") then
         inst.sg:GoToState("adrenaline_death")

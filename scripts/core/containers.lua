@@ -36,8 +36,8 @@ containers.params.bunnyman_luna_container = {
             _G.Vector3(0, -(32 + 4), 0),
         },
         slotbg = {
-            { image = "inv_slot_twigs.tex", atlas = "images/hud2.xml" },
-            { image = "inv_slot_carrot.tex", atlas = "images/inv_slot_carrot.xml" },
+            { image = "sisturn_slot_petals.tex", atlas = "images/hud.xml" },
+            { image = "equip_slot_body.tex", atlas = "images/hud.xml" },
         },
         animbank = "ui_chest_1x2",
         animbuild = "ui_chest_1x2",
