@@ -282,7 +282,9 @@ local function OnLeaderChanged(inst)
             inst:RemoveAdornment()
         end
 
-        inst.components.follower:ClearCachedPlayerLeader()
+        if not inst.transmutated then
+            inst.components.follower:ClearCachedPlayerLeader()
+        end
     end
 end
 
@@ -425,6 +427,10 @@ local function TransmutatedExplosion(inst)
         end
     end
 
+    if inst.bond_target and inst.bond_target.components.health then
+        inst.bond_target.components.health:DeltaLunarPenalty(-TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / inst.bond_target.components.health.maxhealth)
+    end
+
     local explosion_fx = SpawnPrefab("explode_small")
     explosion_fx.Transform:SetPosition(x, y, z)
 
@@ -509,9 +515,21 @@ end
 
 local TryDetransmutation
 
-local function OnLeaderChangedTransmutated(inst)
+local function OnLeaderChangedTransmutated(inst, data)
     if not inst.components.health:IsDead() then
         TryDetransmutation(inst, true)
+    end
+end
+
+local function OnPlayerDespawn(inst, data)
+    if data.userid ~= nil then
+        if inst.bond_target == data then
+            inst.components.lunartransmutable:Detransmute()
+        end
+    else
+        if inst.bond_target == data.player then
+            inst.components.lunartransmutable:Detransmute()
+        end
     end
 end
 
@@ -550,6 +568,11 @@ local function Transmute(inst, doer)
 
     inst.components.follower.neverexpire = true
     inst.components.follower:SetLeader(doer)
+    inst.bond_target = doer
+
+    if doer.components.health then
+        doer.components.health:DeltaLunarPenalty(TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / doer.components.health.maxhealth)
+    end
 
     inst.components.health:SetMaxHealth(TUNING.BUNNYMAN_LUNA_TRANSMUTATED_HEALTH)
     inst.components.health.nofadeout = true
@@ -564,6 +587,9 @@ local function Transmute(inst, doer)
 
     inst:ListenForEvent("onattackother", OnAttackOtherTransmutated)
     inst:ListenForEvent("leaderchanged", OnLeaderChangedTransmutated)
+    inst:ListenForEvent("ms_playerdespawn", inst.OnPlayerDespawn, TheWorld)
+    inst:ListenForEvent("ms_playerdespawnanddelete", inst.OnPlayerDespawn, TheWorld)
+    inst:ListenForEvent("ms_playerdespawnandmigrate", inst.OnPlayerDespawn, TheWorld)
     inst:ListenForEvent("minhealth", OnHitMinHealthTransmutated)
 end
 
@@ -585,6 +611,11 @@ local function Detransmute(inst)
     else
         inst.components.follower.neverexpire = nil
         inst.components.follower:SetLeader(nil)
+    end
+
+    if inst.bond_target and inst.bond_target.components.health then
+        inst.bond_target.components.health:DeltaLunarPenalty(-TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / inst.bond_target.components.health.maxhealth)
+        inst.bond_target = nil
     end
 
     UpdateHairstyle(inst)
@@ -611,6 +642,9 @@ local function Detransmute(inst)
 
     inst:RemoveEventCallback("onattackother", OnAttackOtherTransmutated)
     inst:RemoveEventCallback("leaderchanged", OnLeaderChangedTransmutated)
+    inst:RemoveEventCallback("ms_playerdespawn", inst.OnPlayerDespawn, TheWorld)
+    inst:RemoveEventCallback("ms_playerdespawnanddelete", inst.OnPlayerDespawn, TheWorld)
+    inst:RemoveEventCallback("ms_playerdespawnandmigrate", inst.OnPlayerDespawn, TheWorld)
     inst:RemoveEventCallback("minhealth", OnHitMinHealthTransmutated)
 end
 
@@ -794,8 +828,7 @@ local function fn()
     inst.components.follower.OnSave = function(self, ...)
         local data = old_Follower_OnSave(self, ...)
 
-        if self.inst:HasTag("adorned") then
-            print("isadorned")
+        if self.inst:HasTag("adorned") or inst.transmutated then
             data.cached_player_leader_userid = nil
             data.cached_player_leader_timeleft = nil
         end
@@ -873,6 +906,8 @@ local function fn()
 
     inst.OnPlayerJoined = function(_, player) OnPlayerJoined(inst, player) end
     inst.OnNewPlayerSpawned = function(_, player) OnNewPlayerSpawned(inst, player) end
+
+    inst.OnPlayerDespawn = function(_, data) OnPlayerDespawn(inst, data) end
 
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad

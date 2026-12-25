@@ -8,7 +8,8 @@ local overrides = {
         "rabbit"
     },
     components = {
-        "playeractionpicker"
+        "playeractionpicker",
+        "health"
     },
     stategraphs = {
         "wilson",

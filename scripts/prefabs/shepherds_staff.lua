@@ -20,20 +20,20 @@ local function OnEquip(inst, owner)
 		owner.AnimState:OverrideItemSkinSymbol("swap_object", skin_build, "swap_object", inst.GUID, inst.prefab)
 	else
 		owner.AnimState:OverrideSymbol("swap_object", inst.prefab, "swap_object")
-	end
 
-	if inst.swing_fx == nil then
-		inst.swing_fx = SpawnPrefab("shepherds_staff_swing_fx")
-		inst.swing_fx.AnimState:SetBuild(inst.swing_build)
-		inst.swing_fx.entity:SetParent(owner.entity)
+		if inst.swing_fx == nil then
+			inst.swing_fx = SpawnPrefab("shepherds_staff_swing_fx")
+			inst.swing_fx.AnimState:SetBuild(inst.swing_build)
+			inst.swing_fx.entity:SetParent(owner.entity)
 
-		if inst.swing_offset then
-			inst.swing_fx.Follower:FollowSymbol(owner.GUID, "swap_object", inst.swing_offset[1], inst.swing_offset[2], inst.swing_offset[3])
-		else
-			inst.swing_fx.Follower:FollowSymbol(owner.GUID, "swap_object", 0, 0, 0)
+			if inst.swing_offset then
+				inst.swing_fx.Follower:FollowSymbol(owner.GUID, "swap_object", inst.swing_offset[1], inst.swing_offset[2], inst.swing_offset[3])
+			else
+				inst.swing_fx.Follower:FollowSymbol(owner.GUID, "swap_object", 0, 0, 0)
+			end
+
+			inst:ListenForEvent("locomote", OnOwnerLocomote, owner)
 		end
-
-		inst:ListenForEvent("locomote", OnOwnerLocomote, owner)
 	end
 
 	owner.AnimState:Show("ARM_carry")
