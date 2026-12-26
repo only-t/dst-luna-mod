@@ -48,7 +48,8 @@ AddAction("TRANSMUTE", "Bond", function(act)
 
 			if (act.target.components.health == nil or not act.target.components.health:IsDead()) and
 			not act.target.sg:HasStateTag("sleeping") and 
-			(leader == nil or leader == act.doer) then
+			(leader == nil or leader == act.doer) and
+			(act.doer.components.health == nil or act.doer.components.health:GetPenaltyPercent() < _G.TUNING.MAXIMUM_HEALTH_PENALTY) then
 				return act.target.components.lunartransmutable:Transmute(act.doer)
 			end
 		end

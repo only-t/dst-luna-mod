@@ -481,10 +481,15 @@ end
 local function OnHitMinHealthTransmutated(inst)
     local leader = inst.components.follower:GetLeader()
     if leader and leader.components.skilltreeupdater and leader.components.skilltreeupdater:IsActivated("adrenaline") then
-        inst.components.freezable:Unfreeze()
-        inst.components.burnable:Extinguish()
-        inst:RemoveComponent("freezable")
-        inst:RemoveComponent("burnable")
+        if inst.components.freezable then
+            inst.components.freezable:Unfreeze()
+            inst:RemoveComponent("freezable")
+        end
+        
+        if inst.components.burnable then
+            inst.components.burnable:Extinguish()
+            inst:RemoveComponent("burnable")
+        end
 
         inst.sg:GoToState("adrenaline_death")
     else
