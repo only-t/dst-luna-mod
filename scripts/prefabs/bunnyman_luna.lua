@@ -808,7 +808,7 @@ local function fn()
     inst.components.follower.OnSave = function(self, ...)
         local data = old_Follower_OnSave(self, ...)
 
-        if self.inst:HasTag("adorned") or inst.transmutated then
+        if data ~= nil and (self.inst:HasTag("adorned") or inst.transmutated) then
             data.cached_player_leader_userid = nil
             data.cached_player_leader_timeleft = nil
         end

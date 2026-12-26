@@ -106,8 +106,8 @@ AddComponentAction("SCENE", "lunartransmutable", function(inst, doer, actions, r
 
 	if right then
 		if (inst.replica.health == nil or not inst.replica.health:IsDead()) and
-		(has_bunnyman_skill and inst:HasTag("bunnyman_luna")) or
-		(has_rabbit_skill and inst:HasTag("rabbit")) then
+		((has_bunnyman_skill and inst:HasTag("bunnyman_luna")) or
+		(has_rabbit_skill and inst:HasTag("rabbit"))) then
 			if inst:HasTag("lunar_transmutation") then
 				table.insert(actions, _G.ACTIONS.DETRANSMUTE)
 			elseif leader == nil or leader == doer then
