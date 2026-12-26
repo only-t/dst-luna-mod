@@ -259,7 +259,12 @@ local function TryToSwitchLeader(inst, target)
         TryToSwitchLeader(inst, leader)
     end
 end
+
 local function ShouldAggro(inst, target)
+    if (inst.transmutated or inst:HasTag("adorned")) and target:HasTag("player") then
+        return false
+    end
+
     if target:HasTag("rabbitking_manrabbit") then
         TryToSwitchLeader(inst, target)
 
@@ -476,6 +481,11 @@ end
 local function OnHitMinHealthTransmutated(inst)
     local leader = inst.components.follower:GetLeader()
     if leader and leader.components.skilltreeupdater and leader.components.skilltreeupdater:IsActivated("adrenaline") then
+        inst.components.freezable:Unfreeze()
+        inst.components.burnable:Extinguish()
+        inst:RemoveComponent("freezable")
+        inst:RemoveComponent("burnable")
+
         inst.sg:GoToState("adrenaline_death")
     else
         inst.components.health.nofadeout = false
@@ -530,6 +540,13 @@ local function OnPlayerDespawn(inst, data)
         if inst.bond_target == data.player then
             inst.components.lunartransmutable:Detransmute()
         end
+    end
+end
+
+local function OnRemove(inst)
+    if inst.bond_target and inst.bond_target.components.health then
+        inst.bond_target.components.health:DeltaLunarPenalty(-TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / inst.bond_target.components.health.maxhealth)
+        inst.bond_target = nil
     end
 end
 
@@ -591,6 +608,7 @@ local function Transmute(inst, doer)
     inst:ListenForEvent("ms_playerdespawnanddelete", inst.OnPlayerDespawn, TheWorld)
     inst:ListenForEvent("ms_playerdespawnandmigrate", inst.OnPlayerDespawn, TheWorld)
     inst:ListenForEvent("minhealth", OnHitMinHealthTransmutated)
+    inst:ListenForEvent("onremove", OnRemove)
 end
 
 local function Detransmute(inst)
@@ -646,6 +664,7 @@ local function Detransmute(inst)
     inst:RemoveEventCallback("ms_playerdespawnanddelete", inst.OnPlayerDespawn, TheWorld)
     inst:RemoveEventCallback("ms_playerdespawnandmigrate", inst.OnPlayerDespawn, TheWorld)
     inst:RemoveEventCallback("minhealth", OnHitMinHealthTransmutated)
+    inst:RemoveEventCallback("onremove", OnRemove)
 end
 
 TryDetransmutation = function(inst, forcetask)

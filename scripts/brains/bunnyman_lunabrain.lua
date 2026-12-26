@@ -392,7 +392,7 @@ local DIG_ONEOF_TAGS = { "farm_debris", "tree" }
 local DIG_CANT_TAGS = { "carnivalgame_part", "event_trigger", "waxedplant" }
 local function AltarDig(inst)
     local altar = FindAltar(inst)
-    if altar == nil or altar.offering == nil then
+    if altar == nil or altar.offering == nil or HasDigTool(inst) == nil then
         return
     end
 
@@ -404,7 +404,7 @@ end
 
 local function AltarTill(inst)
     local altar = FindAltar(inst)
-    if altar == nil or altar.offering == nil then
+    if altar == nil or altar.offering == nil or HasDigTool(inst) == nil then
         return
     end
 

@@ -65,6 +65,16 @@ local offerings = {
     }
 }
 
+local gems = {
+    "purplegem",
+    "bluegem",
+    "redgem",
+    "orangegem",
+    "yellowgem",
+    "greengem",
+    "opalpreciousgem"
+}
+
 local function HideOffering(inst)
     inst.AnimState:PlayAnimation("idle_empty")
 end
@@ -132,14 +142,23 @@ local function PickGift(inst)
         return nil
     end
 
+    local giftprefab
     local rnd = math.random()
-
     for i, gift in ipairs(inst.possible_gifts) do
         rnd = rnd - gift.chance
 
         if rnd <= 0 then
-            return gift.prefab
+            giftprefab = gift.prefab
+            break
         end
+    end
+
+    if giftprefab then
+        if giftprefab == "gem" then
+            return gems[math.random(1, #gems)]
+        end
+
+        return giftprefab
     end
 end
 

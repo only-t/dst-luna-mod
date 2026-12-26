@@ -1,26 +1,6 @@
-local function MakeFluteFx()
-    local inst = CreateEntity()
-
-	inst.entity:AddTransform()
-	inst.entity:AddAnimState()
-	inst.entity:AddFollower()
-
-	inst:AddTag("FX")
-
-	inst.AnimState:SetBank("sweet_flute_fx")
-	inst.AnimState:SetBuild("sweet_flute_fx")
-	inst.AnimState:PlayAnimation("play_fx")
-
-    inst:ListenForEvent("animover", inst.Remove)
-
-	inst.persists = false
-
-    return inst
-end
-
 local function SpawnFluteFx(follower, owner)
     if follower.sweet_flute_fx == nil then
-        follower.sweet_flute_fx = MakeFluteFx()
+        follower.sweet_flute_fx = SpawnPrefab("sweet_flute_fx")
         follower.sweet_flute_fx:ListenForEvent("onremove", function() follower.sweet_flute_fx = nil end)
     end
 
@@ -161,13 +141,36 @@ local function MakeFlute(prefab, data, assets)
     return Prefab(prefab, fn, assets)
 end
 
+local function fx_fn()
+    local inst = CreateEntity()
+
+	inst.entity:AddTransform()
+	inst.entity:AddAnimState()
+	inst.entity:AddFollower()
+	inst.entity:AddNetwork()
+
+	inst:AddTag("FX")
+
+	inst.AnimState:SetBank("sweet_flute_fx")
+	inst.AnimState:SetBuild("sweet_flute_fx")
+	inst.AnimState:PlayAnimation("play_fx")
+
+    inst:ListenForEvent("animover", inst.Remove)
+
+	inst.persists = false
+
+    return inst
+end
+
 local basic_assets = {
-    Asset("ANIM", "anim/sweet_flute.zip"),
-    Asset("ANIM", "anim/sweet_flute_fx.zip")
+    Asset("ANIM", "anim/sweet_flute.zip")
 }
 
 local upgraded_assets = {
-    Asset("ANIM", "anim/sweet_flute_upg.zip"),
+    Asset("ANIM", "anim/sweet_flute_upg.zip")
+}
+
+local fx_assets = {
     Asset("ANIM", "anim/sweet_flute_fx.zip")
 }
 
@@ -186,4 +189,5 @@ local upgraded_data = {
 }
 
 return MakeFlute("sweet_flute", basic_data, basic_assets),
-    MakeFlute("sweet_flute_upg", upgraded_data, upgraded_assets)
+    MakeFlute("sweet_flute_upg", upgraded_data, upgraded_assets),
+    Prefab("sweet_flute_fx", fx_fn, fx_assets)
