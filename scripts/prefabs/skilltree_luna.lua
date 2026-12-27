@@ -236,6 +236,11 @@ local function BuildSkillsData()
                 init = TransmutationDecorInit,
                 onlocked = TransmutationDecorOnLocked,
                 onunlocked = TransmutationDecorOnUnlocked,
+            },
+            connects = {
+                "no_rabbit_will_be_forgotten",
+                "adrenaline",
+                "civilization",
             }
         },
         no_rabbit_will_be_forgotten = {
@@ -244,8 +249,7 @@ local function BuildSkillsData()
             icon = "no_rabbit_will_be_forgotten",
             tags = {  },
             pos = { left_paw_pos[1], left_paw_pos[2] },
-            group = "lunar_power",
-            root = true
+            group = "lunar_power"
         },
         adrenaline = {
             title = STRINGS.SKILLTREE.LUNA.ADRENALINE_TITLE,
@@ -253,8 +257,7 @@ local function BuildSkillsData()
             icon = "adrenaline",
             tags = {  },
             pos = { right_paw_pos[1], right_paw_pos[2] },
-            group = "lunar_power",
-            root = true
+            group = "lunar_power"
         },
         civilization = {
             title = STRINGS.SKILLTREE.LUNA.CIVILIZATION_TITLE,
@@ -262,8 +265,7 @@ local function BuildSkillsData()
             icon = "civilization",
             tags = {  },
             pos = { stomach_pos[1], stomach_pos[2] },
-            group = "lunar_power",
-            root = true
+            group = "lunar_power"
         }
     }
 

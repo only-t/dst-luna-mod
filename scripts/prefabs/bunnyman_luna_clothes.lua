@@ -29,6 +29,9 @@ local function fn()
 
     inst:AddComponent("inventoryitem")
 
+    inst:AddComponent("armor")
+    inst.components.armor:InitCondition(TUNING.BUNNYMAN_LUNA_CLOTHES_ARMOR, 0) -- 0 cuz that's handled elsewhere
+
     inst:AddComponent("bunnyman_clothes")
 
     MakeSmallBurnable(inst, TUNING.SMALL_BURNTIME)

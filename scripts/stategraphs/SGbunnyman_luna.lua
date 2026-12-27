@@ -146,13 +146,13 @@ local states = {
             if inst.components.health:GetPercent() < TUNING.BUNNYMAN_LUNA_PANIC_THRESH then
                 inst.AnimState:PlayAnimation("idle_angry")
                 inst.SoundEmitter:PlaySound("dontstarve/creatures/bunnyman/angry_idle")
-            elseif leader ~= nil and inst.components.follower:GetLoyaltyPercent() < .05 and not is_roll_called and not inst:HasTag("adorned") then
+            elseif leader ~= nil and inst.components.follower:GetLoyaltyPercent() < 0.05 and not is_roll_called and not inst:HasTag("adorned") and not inst.transmutated then
                 inst.AnimState:PlayAnimation("hungry")
                 inst.SoundEmitter:PlaySound("dontstarve/wilson/hungry")
             elseif inst.components.combat:HasTarget() then
                 inst.AnimState:PlayAnimation("idle_angry")
                 inst.SoundEmitter:PlaySound("dontstarve/creatures/bunnyman/angry_idle")
-            elseif leader ~= nil and (inst.components.follower:GetLoyaltyPercent() > .3 or is_roll_called) then
+            elseif leader ~= nil and (inst.components.follower:GetLoyaltyPercent() > 0.3 or is_roll_called) then
                 inst.AnimState:PlayAnimation("idle_happy")
                 inst.SoundEmitter:PlaySound("dontstarve/creatures/bunnyman/happy")
             else

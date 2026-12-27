@@ -9,9 +9,9 @@ local assets = {
 local prefabs = {
     "halloween_moonpuff"
 }
-local function OnNewSpawn(inst)
-	inst.components.sanity:SetPercent(0)
-end
+
+local MAX_TARGET_SHARES = 5
+local SHARE_TARGET_DIST = 30
 
 local start_inv = {   }
 for k, v in pairs(TUNING.GAMEMODE_STARTING_ITEMS) do
@@ -75,6 +75,14 @@ local function LunarMonster(inst, data)
 		
 		SpawnPrefab("halloween_moonpuff").Transform:SetPosition(inst.Transform:GetWorldPosition())
 	end
+end
+
+local function IsBunnyMan(dude)
+	return dude:HasTag("regular_bunnyman")
+end
+
+local function OnAttacked(inst, data)
+    inst.components.combat:ShareTarget(data.attacker, SHARE_TARGET_DIST, IsBunnyMan, MAX_TARGET_SHARES)
 end
 
 local function OnSanityDelta(inst)
@@ -153,6 +161,10 @@ local common_postinit = function(inst)
 	inst:ListenForEvent("setowner", OnSetOwner)
 end
 
+local function OnNewSpawn(inst)
+	inst.components.sanity:SetPercent(0)
+end
+
 -- Broken code TODO
 -- local function OnSave(inst, data)
 --     data.shed_task_time = GetTaskRemaining(inst:AddTag("lunarmonster_idle"))
@@ -196,6 +208,9 @@ local master_postinit = function(inst)
 	inst.components.locomotor:SetExternalSpeedMultiplier(inst, "lunaspeedmult", TUNING.LUNA_SPEED_MULT)	
 
 	inst:ListenForEvent("sanitydelta", OnSanityDelta)
+	inst:ListenForEvent("attacked", OnAttacked)
+
+	inst.lunar_rabbit_num = 0
 
 	inst.OnNewSpawn = OnNewSpawn
 end

@@ -213,9 +213,7 @@ local function OnHitBasic(inst, attacker, target)
 end
 
 local function OnMiss(inst, attacker, target)
-	if not inst.AnimState:IsCurrentAnimation("disappear") then
-		PlayAnimAndRemove(inst, "disappear")
-	end
+	PlayAnimAndRemove(inst, "disappear")
 end
 
 local function basic_fn()

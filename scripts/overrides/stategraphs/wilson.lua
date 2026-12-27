@@ -47,9 +47,9 @@ local function ToggleOnPhysics(inst)
 	inst.Physics:CollidesWith(_G.COLLISION.GIANTS)
 end
 
-local LEAP_MAX_DIST = 10
+local LEAP_MAX_DIST = 16
 local LEAP_MIN_DIST = 3
-local LEAP_MAX_SPEED = 16
+local LEAP_MAX_SPEED = 28
 local LEAP_MIN_SPEED = LEAP_MAX_SPEED * LEAP_MIN_DIST / LEAP_MAX_DIST
 local LEAP_MAX_DIST_SQ = LEAP_MAX_DIST * LEAP_MAX_DIST
 local LEAP_MIN_DIST_SQ = LEAP_MIN_DIST * LEAP_MIN_DIST
@@ -202,14 +202,12 @@ SGwilson.states["super_leap_pre"] = _G.State({
 		inst.AnimState:PlayAnimation("atk_leap_pre")
 	end,
 
-	events = {
-		_G.EventHandler("animover", function(inst)
-			if inst.AnimState:AnimDone() then
-				if inst.bufferedaction then
-					inst:PerformBufferedAction()
-				else
-					inst.sg:GoToState("idle")
-				end
+	timeline = {
+		_G.TimeEvent(3 *_G.FRAMES, function(inst)
+			if inst.bufferedaction then
+				inst:PerformBufferedAction()
+			else
+				inst.sg:GoToState("idle")
 			end
 		end)
 	}

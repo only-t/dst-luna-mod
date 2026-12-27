@@ -1,3 +1,17 @@
+local function OnAttackedUpgraded(owner, data, inst)
+	if owner == nil or not ShouldProcOnAttackedOrBlocked(inst, owner, data) then
+		return
+	end
+
+    local attacker = data.attacker
+    if not attacker or not attacker.components.locomotor or
+	(attacker.components.health and attacker.components.health:IsDead()) then
+        return
+    end
+
+	attacker:AddDebuff("wormwood_vined_debuff", "wormwood_vined_debuff")
+end
+
 local function OnEquip(inst, owner)
     owner.AnimState:OverrideSymbol("swap_hat", inst.prefab, "swap_hat")
 	
@@ -60,6 +74,9 @@ local function OnEquipUpgraded(inst, owner)
 		inst.crown_light_fx.entity:SetParent(owner.entity)
 		inst.crown_light_fx.Follower:FollowSymbol(owner.GUID, "swap_hat", 0, 0, 0)
 	end
+
+	inst:ListenForEvent("attacked", inst._onblocked, owner)
+	inst:ListenForEvent("blocked", inst._onblocked, owner)
 end
 
 local function OnUnequipUpgraded(inst, owner)
@@ -69,11 +86,16 @@ local function OnUnequipUpgraded(inst, owner)
 		inst.crown_light_fx:Remove()
 		inst.crown_light_fx = nil
 	end
+
+	inst:RemoveEventCallback("attacked", inst._onblocked, owner)
+	inst:RemoveEventCallback("blocked", inst._onblocked, owner)
 end
 
 local function Upgraded_MasterPostInit(inst)
 	inst.components.equippable:SetOnEquip(OnEquipUpgraded)
 	inst.components.equippable:SetOnUnequip(OnUnequipUpgraded)
+
+	inst._onblocked = function(owner, data) OnAttackedUpgraded(owner, data, inst) end
 end
 
 local function MakeCrown(prefab, data, assets, prefabs)

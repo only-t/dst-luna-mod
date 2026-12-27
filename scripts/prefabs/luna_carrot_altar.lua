@@ -82,9 +82,11 @@ end
 local function ShowOffering(inst, build, symbol)
     inst.AnimState:OverrideSymbol("swap_offering", build, symbol)
 
-    -- Special case for cooked carrot image index
-    if inst.offering == "carrot_cooked" then
-        inst.AnimState:PlayAnimation("idle_food_alt")
+    -- Special cases for carrots and cooked carrots
+    if inst.offering == "carrot" then
+        inst.AnimState:PlayAnimation("idle_food_carrot")
+    elseif inst.offering == "carrot_cooked" then
+        inst.AnimState:PlayAnimation("idle_food_cooked_carrot")
     else
         inst.AnimState:PlayAnimation("idle_food")
     end

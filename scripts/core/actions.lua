@@ -10,7 +10,7 @@ _G.ACTIONS.LEAP.priority = 10
 _G.ACTIONS.LEAP.rmb = true
 _G.ACTIONS.LEAP.distance = 1024
 
-AddAction("SUPERLEAP", "Leap", function(act)
+AddAction("SUPERLEAP", "Smash", function(act)
 	if act.doer and act.doer.sg and act.doer.sg.currentstate.name == "super_leap_pre" then
 		act.doer.sg:GoToState("super_leap", { pos = act.pos })
 		return true
@@ -57,6 +57,8 @@ AddAction("TRANSMUTE", "Bond", function(act)
 
 	return false
 end)
+
+_G.ACTIONS.TRANSMUTE.priority = 2
 
 AddAction("DETRANSMUTE", "Sever The Bond", function(act)
 	local has_bunnyman_skill = act.doer.components.skilltreeupdater and act.doer.components.skilltreeupdater:IsActivated("transmutation")
@@ -109,10 +111,12 @@ AddComponentAction("SCENE", "lunartransmutable", function(inst, doer, actions, r
 		if (inst.replica.health == nil or not inst.replica.health:IsDead()) and
 		((has_bunnyman_skill and inst:HasTag("bunnyman_luna")) or
 		(has_rabbit_skill and inst:HasTag("rabbit"))) then
-			if inst:HasTag("lunar_transmutation") then
-				table.insert(actions, _G.ACTIONS.DETRANSMUTE)
-			elseif leader == nil or leader == doer then
-				table.insert(actions, _G.ACTIONS.TRANSMUTE)
+			if leader == nil or leader == doer then
+				if inst:HasTag("lunar_transmutation") then
+					table.insert(actions, _G.ACTIONS.DETRANSMUTE)
+				else
+					table.insert(actions, _G.ACTIONS.TRANSMUTE)
+				end
 			end
 		end
 	end

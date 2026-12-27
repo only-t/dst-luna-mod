@@ -493,12 +493,12 @@ end)
 
 function BunnymanLunaBrain:OnStart()
     local root = PriorityNode({
-        IfNode(function() return not self.inst:HasTag("clothed") end, "NoClothes", 
+        IfNode(function() return not self.inst:HasTag("clothed") and not self.inst.transmutated end, "NoClothesNotTransmutated", 
             BrainCommon.PanicWhenScared(self.inst, 0.25, "RABBIT_PANICBOSS")),
-        WhileNode( function() return self.inst.components.hauntable and self.inst.components.hauntable.panic end, "PanicHaunted",
+        WhileNode(function() return self.inst.components.hauntable and self.inst.components.hauntable.panic end, "PanicHaunted",
             ChattyNode(self.inst, "RABBIT_PANICHAUNT",
                 Panic(self.inst))),
-        WhileNode(function() return self.inst.components.health.takingfiredamage end, "OnFire",
+        WhileNode(function() return self.inst.components.health.takingfiredamage and not self.inst:HasTag("clothed") and not self.inst.transmutated end, "OnFire",
             ChattyNode(self.inst, "RABBIT_PANICFIRE",
                 Panic(self.inst))),
         WhileNode(function() return BrainCommon.ShouldAvoidElectricFence(self.inst) end, "Shocked",

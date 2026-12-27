@@ -8,16 +8,18 @@ local wintersounds = {
     hurt = "dontstarve/rabbit/winterscream_short"
 }
 
+local LUNAR_RABBIT_SCALE = 1.3
+
 local rabbit_lunarbrain = require("brains/rabbit_lunarbrain")
 local rabbitbrain = require("brains/rabbitbrain")
 
 local function OnPlayerDespawn(inst, data)
     if data.userid ~= nil then
-        if inst.bond_target == data then
+        if inst._lunarleader == data then
             inst.components.lunartransmutable:Detransmute()
         end
     else
-        if inst.bond_target == data.player then
+        if inst._lunarleader == data.player then
             inst.components.lunartransmutable:Detransmute()
         end
     end
@@ -39,6 +41,7 @@ local function Transmute(inst, doer)
     inst:RemoveTag("nightmarecorruptable")
 
     inst.AnimState:SetBuild("luna_rabbit_build")
+    inst.AnimState:SetScale(LUNAR_RABBIT_SCALE, LUNAR_RABBIT_SCALE)
 
     inst:SetBrain(rabbit_lunarbrain)
 
@@ -48,10 +51,14 @@ local function Transmute(inst, doer)
         inst.components.inventoryitem:ChangeImageName("rabbit")
     end
 
+    inst.components.locomotor.runspeed = TUNING.RABBIT_RUN_SPEED * 1.5
+
     inst.components.follower:KeepLeaderOnAttacked()
     inst.components.follower.neverexpire = true
     inst.components.follower:SetLeader(doer)
-    inst.bond_target = doer
+    inst._lunarleader = doer
+
+    doer.lunar_rabbit_num = doer.lunar_rabbit_num + 1
     
     inst:ListenForEvent("leaderchanged", OnLeaderChangedTransmutated)
     inst:ListenForEvent("ms_playerdespawn", inst.OnPlayerDespawn, TheWorld)
@@ -80,7 +87,17 @@ local function Detransmute(inst)
         inst.AnimState:SetBuild("rabbit_build")
     end
 
+    inst.AnimState:SetScale(1, 1)
+
     inst:SetBrain(rabbitbrain)
+
+    if inst._lunarleader then
+        inst._lunarleader.lunar_rabbit_num = inst._lunarleader.lunar_rabbit_num + 1
+    end
+
+    inst._lunarleader = nil
+
+    inst.components.locomotor.runspeed = TUNING.RABBIT_RUN_SPEED
 
     inst.components.follower:LoseLeaderOnAttacked()
     inst.components.follower.neverexpire = nil
@@ -125,6 +142,12 @@ AddPrefabPostInit("rabbit", function(inst)
     local old_OnEntityWake = inst.OnEntityWake
     inst.OnEntityWake = function(inst)
         old_OnEntityWake(inst)
+
+        if inst.transmutated then
+            inst.AnimState:SetBuild("luna_rabbit_build")
+            inst.sounds = rabbitsounds
+            inst.sounds.scream = ""
+        end
 
         -- Editing the latest added world state watcher
         local watchnum = #inst.worldstatewatching["iswinter"]

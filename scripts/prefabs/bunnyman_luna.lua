@@ -42,9 +42,6 @@ local hairstyles = {
     "jojo"
 }
 
-local function CreateLunarFx()
-end
-
 local MAX_TARGET_SHARES = 5
 local SHARE_TARGET_DIST = 30
 
@@ -365,6 +362,11 @@ local function OnGroom(inst)
     UpdateHairstyle(inst)
 end
 
+local function OnAttackedClothed(inst, data)
+    local clothes = inst.components.container:GetItemInSlot(2)
+    clothes.components.armor:TakeDamage(data and data.original_damage or 0)
+end
+
 local function Clothe(inst)
     if inst:HasTag("clothed") then
         return
@@ -378,6 +380,8 @@ local function Clothe(inst)
 
     inst.components.health.externalabsorbmodifiers:SetModifier(inst, TUNING.BUNNYMAN_LUNA_CLOTHED_ABSORB, "clothed_absorb")
     inst.components.combat.panic_thresh = nil
+
+    inst:ListenForEvent("attacked", OnAttackedClothed)
 end
 
 local function RemoveClothes(inst)
@@ -391,6 +395,8 @@ local function RemoveClothes(inst)
     inst.components.combat.panic_thresh = TUNING.BUNNYMAN_LUNA_PANIC_THRESH
 
     ClearClothesSymbols(inst)
+
+    inst:RemoveEventCallback("attacked", OnAttackedClothed)
 end
 
 local function OnItemGet(inst, data)
@@ -432,8 +438,8 @@ local function TransmutatedExplosion(inst)
         end
     end
 
-    if inst.bond_target and inst.bond_target.components.health then
-        inst.bond_target.components.health:DeltaLunarPenalty(-TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / inst.bond_target.components.health.maxhealth)
+    if inst._lunarleader and inst._lunarleader.components.health then
+        inst._lunarleader.components.health:DeltaLunarPenalty(-TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / inst._lunarleader.components.health.maxhealth)
     end
 
     local explosion_fx = SpawnPrefab("explode_small")
@@ -538,20 +544,20 @@ end
 
 local function OnPlayerDespawn(inst, data)
     if data.userid ~= nil then
-        if inst.bond_target == data then
+        if inst._lunarleader == data then
             inst.components.lunartransmutable:Detransmute()
         end
     else
-        if inst.bond_target == data.player then
+        if inst._lunarleader == data.player then
             inst.components.lunartransmutable:Detransmute()
         end
     end
 end
 
 local function OnRemove(inst)
-    if inst.bond_target and inst.bond_target.components.health then
-        inst.bond_target.components.health:DeltaLunarPenalty(-TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / inst.bond_target.components.health.maxhealth)
-        inst.bond_target = nil
+    if inst._lunarleader and inst._lunarleader.components.health then
+        inst._lunarleader.components.health:DeltaLunarPenalty(-TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / inst._lunarleader.components.health.maxhealth)
+        inst._lunarleader = nil
     end
 end
 
@@ -590,7 +596,7 @@ local function Transmute(inst, doer)
 
     inst.components.follower.neverexpire = true
     inst.components.follower:SetLeader(doer)
-    inst.bond_target = doer
+    inst._lunarleader = doer
 
     if doer.components.health then
         doer.components.health:DeltaLunarPenalty(TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / doer.components.health.maxhealth)
@@ -636,9 +642,9 @@ local function Detransmute(inst)
         inst.components.follower:SetLeader(nil)
     end
 
-    if inst.bond_target and inst.bond_target.components.health then
-        inst.bond_target.components.health:DeltaLunarPenalty(-TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / inst.bond_target.components.health.maxhealth)
-        inst.bond_target = nil
+    if inst._lunarleader and inst._lunarleader.components.health then
+        inst._lunarleader.components.health:DeltaLunarPenalty(-TUNING.BUNNYMAN_LUNA_TRANSMUTATION_COST / inst._lunarleader.components.health.maxhealth)
+        inst._lunarleader = nil
     end
 
     UpdateHairstyle(inst)
@@ -828,6 +834,8 @@ local function fn()
 
     inst:AddComponent("follower")
     inst.components.follower.maxfollowtime = TUNING.PIG_LOYALTY_MAXTIME
+    -- inst.components.follower.keepdeadleader = nil
+    -- inst.components.follower.keepleaderonattacked = nil
     local old_Follower_OnSave = inst.components.follower.OnSave
     inst.components.follower.OnSave = function(self, ...)
         local data = old_Follower_OnSave(self, ...)
