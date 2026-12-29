@@ -117,7 +117,7 @@ local function MakeFlute(prefab, data, assets)
         inst:AddComponent("instrument")
         inst.components.instrument:SetRange(data.range)
         inst.components.instrument:SetOnHeardFn(data.onhear)
-        inst.components.instrument:SetAssetOverrides(prefab, "pan_flute01", "pan_flute_mod/pan_flute_mod/song")
+        inst.components.instrument:SetAssetOverrides(prefab, "pan_flute01", data.playsound)
 
         inst:AddComponent("tool")
         inst.components.tool:SetAction(ACTIONS.PLAY)
@@ -178,14 +178,16 @@ local basic_data = {
     range = TUNING.SWEET_FLUTE_RANGE,
     uses = TUNING.SWEET_FLUTE_USES,
     sleeptime = TUNING.SWEET_FLUTE_SLEEPTIME,
-    onhear = OnHear
+    onhear = OnHear,
+    playsound = "lunasounds/lunasounds/sweet_flute_play"
 }
 
 local upgraded_data = {
     range = TUNING.SWEET_FLUTE_UPG_RANGE,
     uses = TUNING.SWEET_FLUTE_UPG_USES,
     sleeptime = TUNING.SWEET_FLUTE_UPG_SLEEPTIME,
-    onhear = OnHearUpgraded
+    onhear = OnHearUpgraded,
+    playsound = "lunasounds/lunasounds/sweet_flute_upg_play"
 }
 
 return MakeFlute("sweet_flute", basic_data, basic_assets),

@@ -201,7 +201,7 @@ local function MakeWings(prefab, data, assets, prefabs)
         inst.AnimState:SetBuild(prefab)
         inst.AnimState:PlayAnimation("idle")
 
-        inst.foleysound = "test_walk/test_walk/walk"
+        inst.foleysound = "lunasounds/lunasounds/pestilence_foley"
 
         inst.playfuelsound = net_event(inst.GUID, "pestilence_wings.playfuelsound")
 
@@ -261,16 +261,12 @@ end
 
 local basic_assets = {
     Asset("ANIM", "anim/pestilence_wings.zip"),
-	
-	Asset("SOUNDPACKAGE", "sound/test_walk.fev"),
-    Asset("SOUND", "sound/test_walk.fsb")
+    Asset("SOUND", "sound/lunasounds.fsb")
 }
 
 local upgraded_assets = {
     Asset("ANIM", "anim/pestilence_wings_upg.zip"),
-	
-	Asset("SOUNDPACKAGE", "sound/test_walk.fev"),
-    Asset("SOUND", "sound/test_walk.fsb")
+    Asset("SOUND", "sound/lunasounds.fsb")
 }
 
 local basic_data = {

@@ -47,9 +47,9 @@ local function ToggleOnPhysics(inst)
 	inst.Physics:CollidesWith(_G.COLLISION.GIANTS)
 end
 
-local LEAP_MAX_DIST = 16
+local LEAP_MAX_DIST = 10
 local LEAP_MIN_DIST = 3
-local LEAP_MAX_SPEED = 28
+local LEAP_MAX_SPEED = 16
 local LEAP_MIN_SPEED = LEAP_MAX_SPEED * LEAP_MIN_DIST / LEAP_MAX_DIST
 local LEAP_MAX_DIST_SQ = LEAP_MAX_DIST * LEAP_MAX_DIST
 local LEAP_MIN_DIST_SQ = LEAP_MIN_DIST * LEAP_MIN_DIST
@@ -193,6 +193,12 @@ SGwilson.states["leap_pst"] = _G.State({
 	}
 })
 
+local SUPERLEAP_MAX_DIST = 13
+local SUPERLEAP_MIN_DIST = 3
+local SUPERLEAP_MAX_SPEED = 20
+local SUPERLEAP_MIN_SPEED = SUPERLEAP_MAX_SPEED * SUPERLEAP_MIN_DIST / SUPERLEAP_MAX_DIST
+local SUPERLEAP_MAX_DIST_SQ = SUPERLEAP_MAX_DIST * SUPERLEAP_MAX_DIST
+local SUPERLEAP_MIN_DIST_SQ = SUPERLEAP_MIN_DIST * SUPERLEAP_MIN_DIST
 SGwilson.states["super_leap_pre"] = _G.State({
 	name = "super_leap_pre",
 	tags = { "doing", "busy", "canrotate" },
@@ -227,19 +233,19 @@ SGwilson.states["super_leap"] = _G.State({
             inst:ForceFacePoint(pos.x, 0, pos.z)
 		
 			local distsq = inst:GetDistanceSqToPoint(pos)
-			if distsq <= LEAP_MIN_DIST_SQ then
-				dist = LEAP_MIN_DIST
-				inst.sg.statemem.speed = LEAP_MIN_SPEED
-			elseif distsq >= LEAP_MAX_DIST_SQ then
-				dist = LEAP_MAX_DIST
-				inst.sg.statemem.speed = LEAP_MAX_SPEED
+			if distsq <= SUPERLEAP_MIN_DIST_SQ then
+				dist = SUPERLEAP_MIN_DIST
+				inst.sg.statemem.speed = SUPERLEAP_MIN_SPEED
+			elseif distsq >= SUPERLEAP_MAX_DIST_SQ then
+				dist = SUPERLEAP_MAX_DIST
+				inst.sg.statemem.speed = SUPERLEAP_MAX_SPEED
 			else
 				dist = math.sqrt(distsq)
-				inst.sg.statemem.speed = LEAP_MAX_SPEED * dist / LEAP_MAX_DIST
+				inst.sg.statemem.speed = SUPERLEAP_MAX_SPEED * dist / SUPERLEAP_MAX_DIST
 			end
 		else
-			inst.sg.statemem.speed = LEAP_MAX_SPEED
-			dist = LEAP_MAX_DIST
+			inst.sg.statemem.speed = SUPERLEAP_MAX_SPEED
+			dist = SUPERLEAP_MAX_DIST
 		end
 
 		local item = inst.components.inventory:GetEquippedItem(_G.EQUIPSLOTS.HANDS)
@@ -247,7 +253,7 @@ SGwilson.states["super_leap"] = _G.State({
 			if item and item.leap_cost then
 				inst.components.hunger:DoDelta(-item.leap_cost)
 			else
-				inst.components.hunger:DoDelta(-dist / LEAP_MAX_DIST, true)
+				inst.components.hunger:DoDelta(-dist / SUPERLEAP_MAX_DIST, true)
 			end
 		end
 
@@ -319,6 +325,9 @@ SGwilson.states["super_leap"] = _G.State({
 					ent.components.combat:GetAttacked(inst, dmg, weapon, nil, spdmg)
 				end
 			end
+
+			inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/bearger/groundpound")
+			_G.SpawnPrefab("groundpound_fx").Transform:SetPosition(x, y, z)
 
 			local fx = _G.SpawnPrefab("halloween_firepuff_cold_1")
 			if fx then

@@ -111,11 +111,8 @@ Assets = {
 	Asset("SOUNDPACKAGE", "sound/luna.fev"),
 	Asset("SOUND", "sound/luna.fsb"),
 	
-	Asset("SOUNDPACKAGE", "sound/pan_flute_mod.fev"),
-	Asset("SOUND", "sound/pan_flute_mod.fsb"),
-	
-	Asset("SOUNDPACKAGE", "sound/test_walk.fev"),
-	Asset("SOUND", "sound/test_walk.fsb"),
+	Asset("SOUNDPACKAGE", "sound/lunasounds.fev"),
+	Asset("SOUND", "sound/lunasounds.fsb"),
 
 	-- Luna skins
 	Asset("ANIM", "anim/luna.zip"),
