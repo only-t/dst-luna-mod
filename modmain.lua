@@ -267,7 +267,8 @@ Assets = {
     Asset("ANIM", "anim/bunnyman_luna_toolshed.zip"),
     Asset("ANIM", "anim/luna_transmutation.zip"),
     Asset("ANIM", "anim/leap_cane_fx.zip"),
-    Asset("ANIM", "anim/luna_carrot_altar.zip")
+    Asset("ANIM", "anim/luna_carrot_altar.zip"),
+    Asset("ANIM", "anim/luna_menu_adorn.zip")
 }
 
 PrefabFiles = {

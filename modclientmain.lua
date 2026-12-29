@@ -266,7 +266,8 @@ Assets = {
     Asset("ANIM", "anim/bunnyman_lunatool.zip"),
     Asset("ANIM", "anim/bunnyman_luna_toolshed.zip"),
     Asset("ANIM", "anim/luna_transmutation.zip"),
-    Asset("ANIM", "anim/leap_cane_fx.zip")
+    Asset("ANIM", "anim/leap_cane_fx.zip"),
+    Asset("ANIM", "anim/luna_menu_adorn.zip")
 }
 
 PrefabFiles = {
@@ -292,3 +293,22 @@ local skin_modes = {
 
 -- Add mod character to mod character list. Also specify a gender. Possible genders are MALE, FEMALE, ROBOT, NEUTRAL, and PLURAL.
 AddModCharacter("luna", "FEMALE", skin_modes)
+
+require("screens/redux/multiplayermainscreen")
+local UIAnim = require("widgets/uianim")
+local old_MakeBanner = _G.MakeBanner
+_G.MakeBanner = function(self, ...)
+    local banner_root = old_MakeBanner(self, ...) 
+    for child, child in pairs(banner_root.children) do
+        if child and UIAnim.is_instance(child) then -- We're expecting only 1 UIAnim widget
+            child:GetAnimState():SetBank("luna_menu_adorn")
+            child:GetAnimState():SetBuild("luna_menu_adorn")
+            child:GetAnimState():PlayAnimation("loop", true)
+            child:SetScale(1.45, 1.45)
+            
+            return banner_root
+        end
+    end
+
+    return banner_root
+end
